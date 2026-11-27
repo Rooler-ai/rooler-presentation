@@ -1,0 +1,67 @@
+/* React Flow paints itself through `--xy-*` variables (see
+   `@xyflow/react/dist/style.css`, imported just before this file). Redefining
+   them here in terms of the design-refresh tokens is what keeps the canvas on
+   the app palette in both themes instead of a white island — the same approach
+   the jspreadsheet sheet uses in `shared/ui/data-grid-table`.
+
+   Scoped to `.org-chart` so nothing leaks to another React Flow surface, and
+   written once rather than per-theme: every value is a token that already
+   swaps in `.dark`. */
+.org-chart {
+  --xy-background-color: var(--color-surface-secondary);
+  --xy-background-pattern-color: var(--color-line);
+
+  --xy-edge-stroke: var(--color-line);
+  --xy-edge-stroke-selected: var(--color-primary);
+  --xy-edge-stroke-width: 1.5;
+  --xy-connectionline-stroke: var(--color-line);
+
+  /* The node chrome is drawn entirely by our own component, so React Flow's
+     wrapper must contribute no box of its own. */
+  --xy-node-background-color: transparent;
+  --xy-node-border: none;
+  --xy-node-border-radius: 10px;
+  --xy-node-color: var(--color-label);
+  --xy-node-boxshadow-hover: none;
+  --xy-node-boxshadow-selected: none;
+
+  --xy-controls-button-background-color: var(--color-surface);
+  --xy-controls-button-background-color-hover: var(--color-surface-secondary);
+  --xy-controls-button-color: var(--color-label-secondary);
+  --xy-controls-button-color-hover: var(--color-label);
+  --xy-controls-button-border-color: var(--color-line);
+  --xy-controls-box-shadow: none;
+
+  --xy-minimap-background-color: var(--color-surface);
+  --xy-minimap-node-background-color: var(--color-line);
+  --xy-minimap-mask-background-color: color-mix(
+    in oklab,
+    var(--color-surface-secondary) 70%,
+    transparent
+  );
+
+  --xy-attribution-background-color: transparent;
+}
+
+/* The default selection ring reads as an error state against our own borders;
+   the node component already signals focus through its button. */
+.org-chart .react-flow__node.selected {
+  outline: none;
+}
+
+/* Edges into a member grid fan out to every tile in the block, so at full
+   strength they read as a scribble over the people they connect. Dimmed, they
+   sit behind the tiles as a bundle. */
+.org-chart .org-chart__edge--grid .react-flow__edge-path {
+  opacity: 0.35;
+}
+
+.org-chart .react-flow__controls {
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.org-chart .react-flow__attribution a {
+  color: var(--color-label-quaternary);
+}

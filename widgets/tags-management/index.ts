@@ -1,0 +1,1 @@
+export { TagsManagementWidget } from "./ui";

@@ -1,0 +1,1 @@
+[{"search":"?filters=%7B%22driver.uuid%22:%7B%22$eq%22:%222e64eb09-4924-4503-a7d8-e873d1e35547%22%7D,%22status%22:%7B%22$eq%22:%22assigned%22%7D,%22trigger%22:%7B%22$eq%22:%22safety_event%22%7D%7D&limit=1","status":200,"body":{"items":[],"meta":{"total":0,"page":1,"limit":1,"total_pages":0,"has_next":false,"has_prev":false}}}]

@@ -1,0 +1,255 @@
+/* Overrides that make `@jspreadsheet-ce/react` render the Alternative Calendar
+   body invisibly: jspreadsheet owns the <table>/<colgroup>/<td> skeleton, while
+   every cell's visible content is a React portal (see spreadsheet-week-view.tsx).
+   These rules strip jspreadsheet's own chrome (header row, borders, padding,
+   selection box) so the portaled cells render edge-to-edge and draw their own
+   gridlines via `border-r` / `border-b`, byte-identical to the old custom grid.
+   Scoped to `.spreadsheet-week-view` so the data-grid spreadsheet mode and the
+   native grid are untouched. */
+
+/* Strip the wrapper chrome jspreadsheet injects (container borders/margins,
+   about/footer/filter/pagination bars) so the sheet sits flush under the group
+   header, exactly like the old grid. */
+.spreadsheet-week-view .jss_container,
+.spreadsheet-week-view .jss_content,
+.spreadsheet-week-view .jss_spreadsheet {
+  border: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  /* jspreadsheet lays these out `inline-block`, which sits on the text baseline
+     and leaves the descender gap under it — the few px of white between a
+     group's last driver and the next dispatcher band. Blocks have no baseline. */
+  display: block !important;
+}
+
+.spreadsheet-week-view .jss_about,
+.spreadsheet-week-view .jss_pagination,
+.spreadsheet-week-view .jss_filter,
+.spreadsheet-week-view .jss_column_filter,
+.spreadsheet-week-view .jss_toolbar {
+  display: none !important;
+}
+
+/* Hide the native column-header row (we keep our own custom header div). There
+   is no worksheet option to disable it in CE v5, so it's removed here. */
+.spreadsheet-week-view thead {
+  display: none !important;
+}
+
+/* The worksheet table renders at its natural width (tableOverflow:false); the
+   widget-level scroller owns horizontal scroll, exactly as before. jspreadsheet's
+   default table carries a 1px (transparent) left border and `border-collapse:
+   separate` with cell spacing — both shift every body column right of the custom
+   header. Strip the table border/spacing so column x-positions match the header
+   exactly (gridlines come from each portal cell's own `border-r`). */
+.spreadsheet-week-view table.jss_worksheet {
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
+  border: 0 !important;
+  margin: 0 !important;
+  table-layout: fixed;
+  /* width + per-column widths are pinned imperatively in spreadsheet-group-body
+     (pinColumnWidths) — CSS `width` is intentionally not forced here so the inline
+     value wins. */
+}
+
+/* Neutralize jspreadsheet's default cell box so our portal content fills it. The
+   portaled cells carry their own borders/background/padding. */
+.spreadsheet-week-view .jss_worksheet > tbody > tr > td {
+  padding: 0 !important;
+  margin: 0;
+  border: 0 !important;
+  background: transparent !important;
+  vertical-align: top;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+/* Kill the blue selection rectangle / copy outline — the sheet is read-only and
+   should feel like the old non-selectable grid. */
+.spreadsheet-week-view .jss_worksheet > tbody > tr > td.highlight,
+.spreadsheet-week-view .jss_worksheet > tbody > tr > td.highlight-selected,
+.spreadsheet-week-view .jss_worksheet > tbody > tr > td.highlight-top,
+.spreadsheet-week-view .jss_worksheet > tbody > tr > td.highlight-left,
+.spreadsheet-week-view .jss_worksheet > tbody > tr > td.highlight-right,
+.spreadsheet-week-view .jss_worksheet > tbody > tr > td.highlight-bottom {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* The selection corner handle and the contextual borders jspreadsheet injects. */
+.spreadsheet-week-view .jss_corner,
+.spreadsheet-week-view .jss_pointer {
+  display: none !important;
+}
+
+/* ── Sheet skin ────────────────────────────────────────────────────────────
+   The board these dispatchers keep outside the app is an .xlsx (green day
+   header, blue totals header, solid status blocks, hairline grid), and the
+   Alternative Calendar is its in-app twin — so the replica palette lives here
+   as variables rather than as hex scattered through the cells. Neutral
+   surfaces come from the app tokens so dark mode follows the theme; the
+   signature colours are the sheet's own and stay put in both. */
+[data-slot="spreadsheet-week-view"] {
+  --gb-line: color-mix(in oklab, var(--label) 28%, transparent);
+  /* The rules INSIDE a day cell (rate / load / miles). Far fainter than the
+     grid: they only keep the three figures on their label's line, and at the
+     grid's weight the cell read as three cells. */
+  --gb-line-inner: color-mix(in oklab, var(--label) 7%, transparent);
+  --gb-head-green: #38601f;
+  --gb-head-blue: #2f5597;
+  --gb-head-fg: #ffffff;
+  --gb-surface: var(--surface);
+  --gb-fg: var(--label);
+  --gb-muted-fg: var(--label-secondary);
+  --gb-enroute: #2a56c6;
+  --gb-home: #cc7b7b;
+  --gb-shop: #e69138;
+  --gb-alert: #e02b20;
+  --gb-new: #93c47d;
+  --gb-draft: #ffd966;
+  --gb-rest: #76a5af;
+  --gb-other: #8e7cc3;
+  --gb-negative: #c0392b;
+  --gb-positive: #1e7a3c;
+  /* Tint blocks behind a signed total — same weight either way, so a driver
+     above target and one below read as two states of one thing. */
+  --gb-positive-fill: color-mix(in oklab, var(--gb-positive) 20%, transparent);
+  --gb-negative-fill: color-mix(in oklab, var(--gb-negative) 20%, transparent);
+  /* The dispatcher band reads as a divider between groups, so it carries a
+     tint of the totals header rather than the plain cell surface it used to
+     share with the driver rows below it. */
+  --gb-group-bg: color-mix(in oklab, var(--gb-head-blue) 12%, var(--gb-surface));
+  --gb-group-hover: color-mix(in oklab, var(--gb-head-blue) 20%, var(--gb-surface));
+}
+
+.dark [data-slot="spreadsheet-week-view"] {
+  --gb-head-green: #2c4a18;
+  --gb-head-blue: #26436f;
+  --gb-negative: #f0806f;
+  --gb-positive: #74be85;
+  --gb-positive-fill: color-mix(in oklab, var(--gb-positive) 22%, transparent);
+  --gb-negative-fill: color-mix(in oklab, var(--gb-negative) 22%, transparent);
+  --gb-group-bg: color-mix(in oklab, var(--gb-head-blue) 45%, var(--gb-surface));
+  --gb-group-hover: color-mix(in oklab, var(--gb-head-blue) 60%, var(--gb-surface));
+}
+
+/* Outer frame of the whole board. */
+.gb-frame {
+  border: 1px solid var(--gb-line);
+}
+
+/* Header: days on the green block, the totals columns on the blue one. */
+.gb-head-day,
+.gb-head-metric {
+  color: var(--gb-head-fg);
+  font-weight: 700;
+}
+
+.gb-head-day {
+  background: var(--gb-head-green);
+}
+
+.gb-head-metric {
+  background: var(--gb-head-blue);
+}
+
+/* Hairline grid, drawn per cell (jspreadsheet's own borders are stripped). */
+.gb-line-r {
+  border-right: 1px solid var(--gb-line);
+}
+
+.gb-line-b {
+  border-bottom: 1px solid var(--gb-line);
+}
+
+.gb-line-t {
+  border-top: 1px solid var(--gb-line);
+}
+
+/* Sub-row divider inside a day cell — see `--gb-line-inner`. */
+.gb-line-inner {
+  border-top: 1px solid var(--gb-line-inner);
+}
+
+/* Ordinary cell and the dispatcher band — both plain surfaces in the sheet. */
+.gb-cell {
+  background: var(--gb-surface);
+  color: var(--gb-fg);
+}
+
+.gb-group {
+  background: var(--gb-group-bg);
+  color: var(--gb-fg);
+  font-weight: 700;
+}
+
+.gb-group:hover {
+  background: var(--gb-group-hover);
+}
+
+/* A bare negative figure reads red, no block behind it. */
+.gb-negative {
+  color: var(--gb-negative);
+}
+
+/* A signed total carried on a tint block — the treatment the default calendar
+   uses for the same figure, so switching views doesn't change what a number
+   means. Green and red are given equal weight: "above target" is as much a
+   result as "below" and should be as readable at a glance. */
+.gb-signed-positive {
+  background: var(--gb-positive-fill);
+  color: var(--gb-positive);
+}
+
+.gb-signed-negative {
+  background: var(--gb-negative-fill);
+  color: var(--gb-negative);
+}
+
+/* Status blocks: the whole day cell in one colour, white bold label. */
+.gb-status {
+  color: #ffffff;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.gb-status:hover {
+  filter: brightness(0.94);
+}
+
+.gb-status-enroute {
+  background: var(--gb-enroute);
+}
+
+.gb-status-home {
+  background: var(--gb-home);
+}
+
+.gb-status-shop {
+  background: var(--gb-shop);
+}
+
+.gb-status-alert {
+  background: var(--gb-alert);
+}
+
+.gb-status-rest {
+  background: var(--gb-rest);
+}
+
+.gb-status-other {
+  background: var(--gb-other);
+}
+
+/* Light fills carry dark text instead. */
+.gb-status-new {
+  background: var(--gb-new);
+  color: #1f2937;
+}
+
+.gb-status-draft {
+  background: var(--gb-draft);
+  color: #1f2937;
+}

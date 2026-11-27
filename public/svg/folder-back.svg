@@ -1,0 +1,9 @@
+<svg width="155" height="129" viewBox="0 0 154.461 129" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="folderBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C5BEBE"/>
+      <stop offset="1" stop-color="#5F5B5B"/>
+    </linearGradient>
+  </defs>
+  <rect width="154.461" height="129" rx="13.579" fill="url(#folderBack)"/>
+</svg>

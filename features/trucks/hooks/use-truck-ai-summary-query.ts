@@ -1,0 +1,40 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+
+import { useScopeKey } from "@/shared/tenancy";
+import { trucksTruckAiSummary } from "@/shared/api/generated/trucks/trucks";
+
+import { trucksKeys } from "../api/query-keys";
+
+/**
+ * The truck's AI status briefing — `GET /trucks/{uuid}/ai-summary`, plain
+ * text that may carry markdown.
+ *
+ * The backend gathers the snapshot (dispatch, maintenance, safety, finance)
+ * itself and serves a Redis-cached result, so this is a plain read; `?refresh=true`
+ * would regenerate it, which no surface asks for yet.
+ *
+ * A model failure is a 502, and a briefing is decoration on a page whose real
+ * content sits beside it — so it is not retried, and the card shows its own
+ * quiet failure line rather than an error toast.
+ *
+ * `enabled: false` for a pool truck: the route answers 409 for one (no company
+ * to brief about), and the card says so instead of asking.
+ */
+export function useTruckAiSummaryQuery(
+  truckUuid: string | null,
+  { enabled = true }: { enabled?: boolean } = {},
+) {
+  const scopeKey = useScopeKey();
+
+  return useQuery({
+    queryKey: [...trucksKeys.detail(scopeKey, truckUuid ?? ""), "ai-summary"],
+    queryFn: () => trucksTruckAiSummary(truckUuid!),
+    // Axios JSON-parses any parseable body, so a briefing that happens to be
+    // valid JSON arrives as an object — treat it as "no briefing" (QF-12).
+    select: (raw) => (typeof raw === "string" ? raw : null),
+    enabled: enabled && Boolean(scopeKey && truckUuid),
+    retry: false,
+  });
+}

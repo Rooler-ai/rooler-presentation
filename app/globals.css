@@ -1,0 +1,670 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Streamdown (the AI chat's markdown) styles its elements with Tailwind classes of its
+   own (`list-inside`, `list-decimal`, `[li_&]:pl-6`, table and code-block spacing…).
+   They are generated only when its bundle is scanned — without this line a list's
+   markers hang outside the user's bubble into its padding. */
+
+@custom-variant dark (&:is(.dark *));
+
+/* `.light-scope` re-scopes the light palette onto a subtree inside dark mode
+   (the Light preview card under Settings › Appearance) — the twin of a `.dark`
+   island. Not `.light`: Radix Themes puts that class on its own root (WorkOS). */
+:root,
+.light-scope {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.141 0.005 285.823);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.141 0.005 285.823);
+  --primary: #1f7bd1;
+  --primary-foreground: oklch(0.985 0.01 255);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --accent: oklch(0.967 0.001 286.375);
+  --accent-foreground: oklch(0.21 0.006 285.885);
+  --destructive: oklch(0.637 0.237 25.331);
+  --destructive-foreground: oklch(0.637 0.237 25.331);
+  --border: oklch(0.92 0.004 286.32);
+  --input: oklch(0.871 0.006 286.286);
+  --ring: oklch(0.871 0.006 286.286);
+  /* Chart steps derived from the brand accents (chart-1 = the primary blue
+     #1f7bd1, then green #25a244, orang #f0952b, a derived teal, red #e34848),
+     re-stepped
+     into the chart-safe lightness band and CVD-validated (dataviz palette
+     checks). Single-series widgets all use chart-1; 2–5 are the categorical
+     order for future multi-series charts. */
+  --chart-1: var(--primary);
+  --chart-2: oklch(0.63 0.15 149);
+  --chart-3: oklch(0.63 0.13 60);
+  --chart-4: oklch(0.57 0.15 187);
+  --chart-5: oklch(0.58 0.17 25);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.37 0.013 285.805);
+  --sidebar-primary: oklch(0.21 0.006 285.885);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.967 0.001 286.375);
+  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
+  --sidebar-border: oklch(0.92 0.004 286.32);
+  --sidebar-ring: oklch(0.871 0.006 286.286);
+  --scrollbar-size: 2px;
+  --scrollbar-track: color-mix(in oklch, var(--background) 92%, var(--primary) 8%);
+  --scrollbar-thumb: color-mix(in oklch, var(--primary) 42%, white 58%);
+  --scrollbar-thumb-hover: color-mix(in oklch, var(--primary) 56%, white 44%);
+
+  /* Figma design-refresh variables (file qACvR0s9rEd08qvY9jio0m):
+     label/label, label/secondaryLabel, label/tertiaryLabel,
+     bg/systemBackground, bg/secondarySystemBackground, border,
+     color/orang, color/green, color/blue */
+  --label: #2d2c2c;
+  --label-secondary: #5e6270;
+  /* Teal-tinted grey (also the unselected sidebar sub-items) — distinct from
+     the neutral `--muted-foreground`. */
+  --label-tertiary: #7f9ea0;
+  /* label/quaternaryLabel — placeholder-grade labels on read-only edit fields. */
+  --label-quaternary: #bfbcce;
+  --surface: #ffffff;
+  --surface-secondary: #f9f9f9;
+  /* bg/cardBackground and bg/tertiarySystemBackground from the Figma palette. */
+  --surface-card: #f8f8f8;
+  --surface-tertiary: #f2f2f2;
+  --line: #e9eaeb;
+  /* Figma `primeryDisabled` — muted green for future/inactive stepper steps. */
+  --primary-disabled: #84b6e6;
+  /* Figma `primaryDisabledLight` — selected-row wash (chat rail, 2858:53447). */
+  --primary-disabled-light: #bcd7f1;
+  /* Figma AI chat composer effect: 0 0 20px rgba(199,199,199,.2). */
+  --composer-shadow: 0 0 20px 0 rgb(199 199 199 / 0.2);
+  /* Figma card effect on the public hiring pages (5675:81001): 0 0 12px rgba(223,223,223,.25). */
+  --card-shadow: 0 0 12px 0 rgb(223 223 223 / 0.25);
+  /* Figma `color/*` accents — status text on a white chip (in-progress / done /
+     in-transit). `orang` keeps the Figma variable's spelling. */
+  --accent-orange: #f0952b;
+  --accent-green: #25a244;
+  --accent-blue: #1f7bd1;
+  /* Riley, the AI assistant's brand tile (Figma 7056:87292): charcoal on lime,
+     the same in both themes. The other brand scheme, blue on cream (7056:87303),
+     is not used in the app. */
+  --riley: #d8ea27;
+  --riley-foreground: #242424;
+  /* Figma `color/red` (deductions, destructive accents) and `status/systemred`
+     (plain-text Close / cancel actions). */
+  --accent-red: #e34848;
+  --status-red: #e01e37;
+  /* Figma `color/reddisabled` — soft red borders/fills (selected service card). */
+  --accent-red-disabled: #ee9191;
+  /* Figma `color/violet` — the voice leg of the assistant pipeline, the fourth
+     colour its cost bar needs beside orange/blue/green (transcriber · model ·
+     voice · platform). Stood in as magenta until the palette shipped one. */
+  --accent-violet: #815ac0;
+  /* Figma `color/yellow` — a yellow load on the dispatch calendar (4984:78894). */
+  --accent-yellow: #ffcc00;
+  /* Figma rating-star yellow (candidate/driver rating stars). */
+  --star: #dfb300;
+  /* Figma drop shadow on a column pinned over a horizontal scroll (the calendar's
+     Totals block): -4px 0 6px rgba(137,119,119,.25). */
+  --pinned-column-shadow: -4px 0 6px 0 rgb(137 119 119 / 0.25);
+  /* Figma: a hovered chart bar and its breakdown popover (Violations, 6131:96148). */
+  --chart-bar-shadow: 0 0 12px 0 rgb(0 0 0 / 0.25);
+  --chart-popover-shadow: 0 12px 12px 0 rgb(0 0 0 / 0.25);
+  /* Figma: a candidate card on the Candidates kanban (6968:120299): 0 2px 4px rgba(0,0,0,.25). */
+  --kanban-card-shadow: 0 2px 4px 0 rgb(0 0 0 / 0.25);
+  /* Figma: the cards of the driver page's stacked warnings banner (6982:124833): 0 -2px 2px rgba(127,103,103,.25). */
+  --warning-stack-shadow: 0 -2px 2px 0 rgb(127 103 103 / 0.25);
+  /* Links — the brand primary in the house theme; brand themes pin it to the
+     house blue (see "Brand themes"). */
+  --link: var(--primary);
+}
+.dark {
+  --background: oklch(0.21 0.006 285.885);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.21 0.006 285.885);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.21 0.006 285.885);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.62 0.13 255);
+  --primary-foreground: oklch(0.985 0.01 255);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.244 0.006 285.97); /* Custom */
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent: oklch(0.244 0.006 285.97); /* Custom */
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.637 0.237 25.331);
+  --destructive-foreground: oklch(0.637 0.237 25.331);
+  --border: oklch(0.29 0.009 285.83); /* Custom */
+  --input: oklch(0.29 0.009 285.83); /* Custom */
+  --ring: oklch(0.442 0.017 285.786);
+  /* Same brand hues, lifted for the dark surface (validated vs #18181b). */
+  --chart-1: var(--primary);
+  --chart-2: oklch(0.66 0.13 152);
+  --chart-3: oklch(0.65 0.12 60);
+  --chart-4: oklch(0.6 0.11 200);
+  --chart-5: oklch(0.62 0.16 25);
+  --sidebar: oklch(0.244 0.006 285.97); /* Custom */
+  --sidebar-foreground: oklch(0.967 0.001 286.375);
+  --sidebar-primary: oklch(0.62 0.13 255);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.274 0.006 286.033);
+  --sidebar-accent-foreground: oklch(0.967 0.001 286.375);
+  --sidebar-border: oklch(0.274 0.006 286.033);
+  --sidebar-ring: oklch(0.442 0.017 285.786);
+  --scrollbar-track: color-mix(in oklch, var(--background) 88%, white 12%);
+  --scrollbar-thumb: color-mix(in oklch, var(--primary) 55%, white 45%);
+  --scrollbar-thumb-hover: color-mix(in oklch, var(--primary) 70%, white 30%);
+
+  /* Dark theme has no Figma palette yet — map design tokens onto theme tokens. */
+  --label: var(--foreground);
+  --label-secondary: var(--muted-foreground);
+  /* Lifted vs the light-mode teal — too little contrast on the dark panel. */
+  --label-tertiary: oklch(0.767 0.034 201.2);
+  --label-quaternary: color-mix(in oklch, var(--muted-foreground) 60%, var(--background) 40%);
+  --surface: var(--background);
+  /* Opaque (sticky table headers/cells sit over scrolled content) and equal to
+     --sidebar so topbar/table headers match the sidebar panel in dark. */
+  --surface-secondary: var(--muted);
+  --surface-card: var(--muted);
+  /* A step lighter than --surface-card, mirroring the light-mode f8f8f8 → f2f2f2
+     contrast — they must stay distinguishable when stacked (load-profit bars). */
+  --surface-tertiary: color-mix(in oklch, var(--muted) 82%, var(--foreground) 18%);
+  --line: var(--border);
+  --primary-disabled: color-mix(in oklch, var(--primary) 55%, var(--background) 45%);
+  /* Quieter than --primary-disabled: a selection wash, not a fill. */
+  --primary-disabled-light: color-mix(in oklch, var(--primary) 30%, var(--background) 70%);
+  --composer-shadow: 0 0 20px 0 rgb(0 0 0 / 0.35);
+  --card-shadow: 0 0 12px 0 rgb(0 0 0 / 0.3);
+  /* Lifted for contrast against the dark panel; same hues as the light accents. */
+  --accent-orange: oklch(0.783 0.143 66.5);
+  --accent-green: oklch(0.735 0.171 148.9);
+  --accent-blue: oklch(0.681 0.15 250.1);
+  --riley: #d8ea27;
+  --riley-foreground: #242424;
+  --accent-red: oklch(0.704 0.191 22.216);
+  --status-red: oklch(0.704 0.191 22.216);
+  --accent-red-disabled: color-mix(in oklch, var(--accent-red) 55%, var(--background) 45%);
+  --accent-violet: oklch(0.68 0.14 298.9);
+  --accent-yellow: oklch(0.84 0.16 90.5);
+  /* Slightly lifted vs light mode for contrast on the dark panel. */
+  --star: oklch(0.83 0.155 92.5);
+  --pinned-column-shadow: -4px 0 6px 0 rgb(0 0 0 / 0.4);
+  --chart-bar-shadow: 0 0 12px 0 rgb(0 0 0 / 0.5);
+  --chart-popover-shadow: 0 12px 12px 0 rgb(0 0 0 / 0.5);
+  --kanban-card-shadow: 0 2px 4px 0 rgb(0 0 0 / 0.5);
+  --warning-stack-shadow: 0 -2px 2px 0 rgb(0 0 0 / 0.4);
+}
+
+/* Brand themes — a second axis beside light / dark, picked under Settings ›
+   Appearance (`shared/lib/brand-theme.ts`, set as `data-brand` on <html> before
+   the first paint). Blue is the house palette above; a brand block overrides
+   only the brand-driven tokens, for both modes.
+
+   Lime (#d8ea27, the Riley lime) is too light to read as text on white
+   (1.3:1), so in light mode `--primary` — what every `text-` / `border-` /
+   `ring-` / tint utility reads — is the lime's ink shade (#5b6600, 6.3:1 on
+   white), and solid fills are repainted lime with dark text by the overrides
+   below. In dark mode the lime itself reads (13:1 on the dark panel). */
+[data-brand="lime"],
+[data-brand="lime"] .light-scope {
+  --primary: #5b6600;
+  --primary-foreground: #242424;
+  --primary-fill: #d8ea27;
+  --primary-fill-hover: color-mix(in oklch, #d8ea27 88%, black);
+  --primary-disabled: color-mix(in oklch, #d8ea27 55%, white);
+  --primary-disabled-light: color-mix(in oklch, #d8ea27 30%, white);
+  --link: #1f7bd1;
+}
+.dark[data-brand="lime"],
+[data-brand="lime"] .dark {
+  --primary: #d8ea27;
+  --primary-foreground: #242424;
+  --primary-fill: #d8ea27;
+  --primary-fill-hover: color-mix(in oklch, #d8ea27 85%, white);
+  --primary-disabled: color-mix(in oklch, #d8ea27 55%, var(--background) 45%);
+  --primary-disabled-light: color-mix(in oklch, #d8ea27 30%, var(--background) 70%);
+  --sidebar-primary: #d8ea27;
+  --sidebar-primary-foreground: #242424;
+  --link: oklch(0.62 0.13 255);
+}
+
+/* Links stay the house blue under every brand theme (the blue theme's own
+   primary, light and dark): an <a> painted `text-primary` (or on hover) and
+   primary text inside one, anything `text-primary` + underlined (`EntityLink`,
+   the button-links of table cells; `hover:text-primary hover:underline` on
+   hover), the Button `link` variant and links in rendered markdown. A filled link
+   (`bg-primary`, a Button rendered as <a>) keeps the brand fill. New link
+   styling can use `text-link` directly. */
+[data-brand] a.text-primary:not(.bg-primary),
+[data-brand] a.hover\:text-primary:hover,
+[data-brand] a.hover\:text-primary\/80:hover,
+[data-brand] .text-primary.underline,
+[data-brand] .text-primary.hover\:underline,
+[data-brand] .text-primary.focus-visible\:underline,
+[data-brand] .hover\:text-primary.hover\:underline:hover,
+[data-brand] a .text-primary:not(.bg-primary),
+[data-brand] [data-slot="button"].text-primary.underline-offset-4,
+[data-brand] .\[\&_a\]\:text-primary a,
+[data-brand] .prose a {
+  color: var(--link);
+}
+
+/* Solid brand fills under a brand theme: the fill colour, with the dark text a
+   light fill needs (an explicit `text-white` beside `bg-primary` included).
+   Unlayered on purpose — it has to beat the utilities layer. Translucent tints
+   (`bg-primary/10`) keep `--primary`. */
+[data-brand] .bg-primary,
+[data-brand] .data-\[state\=checked\]\:bg-primary[data-state="checked"],
+[data-brand] .data-\[state\=active\]\:bg-primary[data-state="active"],
+[data-brand] .data-\[state\=completed\]\:bg-primary[data-state="completed"] {
+  background-color: var(--primary-fill);
+  color: var(--primary-foreground);
+}
+[data-brand] .hover\:bg-primary:hover,
+[data-brand] .hover\:bg-primary\/90:hover,
+[data-brand] .hover\:bg-primary\/95:hover,
+[data-brand] .hover\:bg-primary\/75:hover {
+  background-color: var(--primary-fill-hover);
+}
+
+@theme inline {
+  --font-sans:
+    var(--font-sans), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-label: var(--label);
+  --color-label-secondary: var(--label-secondary);
+  --color-label-tertiary: var(--label-tertiary);
+  --color-label-quaternary: var(--label-quaternary);
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-card: var(--surface-card);
+  --color-surface-tertiary: var(--surface-tertiary);
+  --color-line: var(--line);
+  --color-primary-disabled: var(--primary-disabled);
+  --color-primary-disabled-light: var(--primary-disabled-light);
+  --color-link: var(--link);
+  --shadow-composer: var(--composer-shadow);
+  --shadow-card: var(--card-shadow);
+  --color-accent-orange: var(--accent-orange);
+  --color-accent-green: var(--accent-green);
+  --color-riley: var(--riley);
+  --color-riley-foreground: var(--riley-foreground);
+  --color-accent-red: var(--accent-red);
+  --color-accent-red-disabled: var(--accent-red-disabled);
+  --color-status-red: var(--status-red);
+  --color-star: var(--star);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-violet: var(--accent-violet);
+  --color-accent-yellow: var(--accent-yellow);
+  --shadow-pinned-column: var(--pinned-column-shadow);
+  --shadow-chart-bar: var(--chart-bar-shadow);
+  --shadow-chart-popover: var(--chart-popover-shadow);
+  --shadow-kanban-card: var(--kanban-card-shadow);
+  --shadow-warning-stack: var(--warning-stack-shadow);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --animate-ripple: ripple var(--duration, 2s) ease calc(var(--i, 0) * 0.2s) infinite;
+  --animate-ar-posting-dot: ar-posting-dot 1.2s ease-in-out infinite;
+
+  /* Realtime-update highlights (DataGridTable update-flash): a cell's brief
+     background pulse and the row's longer-lived left-edge stripe. */
+  --animate-cell-update-flash: cell-update-flash 1.6s ease-out forwards;
+  --animate-row-update-stripe: row-update-stripe 15s ease-out forwards;
+
+  /* In-app announcements (features/announcements): one pair of keyframes for
+     the modal, the banner and the corner slide. Where a container comes from
+     is set on it with `--announcement-x` / `-y` / `-scale`; with none set it
+     is a plain fade (the modal's backdrop). */
+  --animate-announcement-in: announcement-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-announcement-out: announcement-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+
+  @keyframes announcement-in {
+    from {
+      opacity: 0;
+      transform: translate3d(var(--announcement-x, 0), var(--announcement-y, 0), 0)
+        scale(var(--announcement-scale, 1));
+    }
+  }
+
+  @keyframes announcement-out {
+    to {
+      opacity: 0;
+      transform: translate3d(
+          calc(var(--announcement-x, 0) * 0.5),
+          calc(var(--announcement-y, 0) * 0.5),
+          0
+        )
+        scale(var(--announcement-scale, 1));
+    }
+  }
+
+  @keyframes cell-update-flash {
+    0% {
+      background-color: color-mix(in oklab, var(--primary) 16%, transparent);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+
+  @keyframes row-update-stripe {
+    0%,
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ar-posting-dot {
+    0%,
+    24%,
+    100% {
+      opacity: 0.15;
+    }
+    48% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes ripple {
+    0%,
+    100% {
+      transform: translate(-50%, -50%) scale(1);
+    }
+    50% {
+      transform: translate(-50%, -50%) scale(0.9);
+    }
+  }
+
+  /* The label beside the AI chat's thinking orb (ThinkingText): a full-ink band
+     sweeps across the dimmed text — as the thinking-orbs demo's `.t-shimmer`. */
+  --animate-thinking-text: thinking-text 2s linear infinite;
+
+  @keyframes thinking-text {
+    0% {
+      background-position: 100% 0;
+    }
+    100% {
+      background-position: 0% 0;
+    }
+  }
+
+  --animate-infinite-scroll: infinite-scroll 2s ease-in-out infinite;
+
+  @keyframes infinite-scroll {
+    0% {
+      transform: translateX(-100%);
+      width: 30%;
+    }
+    50% {
+      width: 40%;
+    }
+    100% {
+      transform: translateX(300%);
+      width: 30%;
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentColor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-zinc-200, currentColor);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+  *::-webkit-scrollbar {
+    width: var(--scrollbar-size);
+    height: var(--scrollbar-size);
+    border-radius: 9999px;
+  }
+  *::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 9999px;
+    /* Inset the track so its square corners can't peek past a container's
+       rounded border-radius (matches the largest common radius, rounded-xl). */
+    margin-block: 0.75rem;
+    margin-inline: 0.75rem;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border: 2px solid var(--scrollbar-track);
+    border-radius: 9999px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+  *::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /* Hide scrollbar for time picker */
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Hide Mapbox branding inside our map surfaces. */
+  .trip-map .mapboxgl-ctrl-logo,
+  .trip-map .mapboxgl-ctrl-attrib,
+  .truck-map .mapboxgl-ctrl-logo,
+  .truck-map .mapboxgl-ctrl-attrib {
+    display: none !important;
+  }
+
+  /* Companion to `useMapboxContainerResize` (shared/hooks): Mapbox pins the
+     canvas to px sizes measured at the last resize(). During a layout
+     animation the wrapper moves ahead of the canvas for a single frame, which
+     would expose the surface behind it — letting the canvas track the wrapper
+     stretches the last rendered frame across that gap instead. */
+  .mapbox-fluid-canvas .mapboxgl-canvas {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  /* Telegram message markdown styling */
+  .prose {
+    @apply text-inherit;
+  }
+  .prose p {
+    @apply my-2;
+  }
+  .prose p:first-child {
+    @apply mt-0;
+  }
+  .prose p:last-child {
+    @apply mb-0;
+  }
+  .prose strong {
+    @apply font-semibold;
+  }
+  .prose a {
+    @apply text-primary underline;
+  }
+  /* Telegram inline mention links - style like normal text */
+  .prose a[href^="tg://user"],
+  .prose a[href^="tg://"] {
+    color: inherit !important;
+    text-decoration: none !important;
+    font-weight: 500;
+  }
+  /* Also handle mentions outside of prose */
+  a[href^="tg://user"],
+  a[href^="tg://"] {
+    color: inherit !important;
+    text-decoration: none !important;
+    font-weight: 500;
+  }
+  /* Ensure mentions in outgoing messages (primary background) are visible */
+  .bg-primary a[href^="tg://"],
+  .bg-primary .prose a[href^="tg://"] {
+    color: hsl(var(--primary-foreground)) !important;
+  }
+  .prose code {
+    @apply bg-muted/50 px-1 py-0.5 rounded text-xs;
+  }
+  .prose ul,
+  .prose ol {
+    @apply my-2 pl-4;
+  }
+  .prose li {
+    @apply my-1;
+  }
+}
+
+:root {
+  --rooler-radius: 8px;
+}
+
+/* WorkOS Widgets Customization */
+.radix-themes,
+.woswidgets-root,
+.woswidgets-widget {
+  --accent-9: var(--primary) !important;
+  --accent-a9: var(--primary) !important;
+  --accent-10: var(--primary) !important;
+  --accent-color: var(--primary) !important;
+
+  /* Typography & Radius */
+  --default-font-family: var(--font-sans) !important;
+  --radius: var(--radius) !important;
+}
+
+.woswidgets-button,
+.woswidgets-button--primary,
+.woswidgets-button--secondary {
+  border-radius: var(--rooler-radius) !important;
+}
+
+.woswidgets-root table,
+.woswidgets-widget table {
+  border-radius: var(--rooler-radius) !important;
+}
+
+.woswidgets-button--primary {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+.woswidgets-text-field {
+  border-radius: var(--rooler-radius) !important;
+}
+.woswidgets-select {
+  border-radius: var(--rooler-radius) !important;
+}
+
+.woswidgets-button--primary:hover {
+  filter: brightness(0.9);
+}
+
+/* Printing one dialog, not the page behind it.
+
+   `visibility` rather than `display`: the sheet is portalled to <body>, so it
+   is not an ancestor of anything we could scope a display rule to, and hiding
+   by visibility leaves its own subtree free to opt back in. The region is then
+   lifted out of the fixed, centred, height-capped dialog frame so a long
+   agreement flows across pages instead of being clipped to one viewport. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  [data-print-region],
+  [data-print-region] * {
+    visibility: visible;
+  }
+  [data-print-region] {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: visible !important;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+  }
+  /* The body's own scroll box has to release its height too, or it prints the
+     one screenful it was showing. */
+  [data-print-region] > * {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}

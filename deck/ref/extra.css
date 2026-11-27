@@ -1,0 +1,45 @@
+/* Deck layouts beyond the brand deck's stylesheet, in the same language. */
+
+/* thumbnails show a whole page (16:10) or a crop of it */
+.way .thumb .mini img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+
+/* two wide cells */
+.ways.two{grid-template-columns:repeat(2,1fr)}
+.ways.two .way .thumb{height:330px}
+.ways.two .way .thumb .mini{width:780px;left:32px;top:32px}
+
+/* focus: one real screen in a window, points beside it */
+.focus{position:absolute;left:var(--m);right:var(--m);top:300px;display:grid;grid-template-columns:1180px 1fr;gap:56px;align-items:start}
+.focus .window .view{height:620px}
+.focus .window .view img{width:1180px}
+/* side points (own class: the brand sheet forces .feature into an icon grid) */
+.points{display:flex;flex-direction:column}
+.points .pt{padding:26px 0;border-top:1px solid var(--line)}
+.points .pt:first-child{border-top:0;padding-top:4px}
+.points .pt h3{font-size:28px;margin-bottom:8px}
+.points .pt p{font-size:20px}
+.close-mods{position:absolute;left:var(--m);top:720px;display:flex;flex-wrap:wrap;gap:10px;max-width:900px}
+.window .addr{position:absolute;left:24px;top:-38px;font-family:var(--mono);font-size:15px;color:var(--text-3)}
+
+/* driver score: copy left, live window right with the cursor */
+.score-head{position:absolute;left:var(--m);top:var(--m);width:500px;display:flex;flex-direction:column;gap:28px}
+.score-head .display{font-size:84px}
+.score-head .steps{display:flex;flex-direction:column;margin-top:24px}
+.score-head .steps div{padding:18px 0;border-top:1px solid var(--line);font-size:21px;color:var(--text-3)}
+.score-head .steps div.on{color:var(--text)}
+.score-window{position:absolute;left:660px;top:var(--m);width:1164px;height:836px}
+.score-window .view{position:relative;height:790px;overflow:hidden}
+.score-window .view img{position:absolute;left:0;top:0;width:1164px;height:auto}
+
+/* closing: the tools a carrier juggles */
+.tools{position:absolute;left:var(--m);right:var(--m);top:250px;bottom:140px;display:grid;grid-template-columns:1fr 880px;gap:40px;align-items:center}
+.tools .orbit{position:relative;height:720px;display:flex;align-items:center;justify-content:center}
+.tool{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:999px;background:#fff;border:1px solid var(--line);font-family:var(--mono);font-size:13px;color:var(--text-2);text-align:center;line-height:1.15;box-shadow:0 10px 30px -18px rgba(18,20,24,.35)}
+.tools .hub{position:absolute;z-index:3;width:150px;height:150px;border-radius:40px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 30px 60px -30px rgba(18,20,24,.4)}
+.tools .hub img{width:70px}
+
+/* ---------- cursor (Figma: Animated cursor + Frost) ---------- */
+.deck-cursor img{display:block}
+.deck-cursor-sparkle{transform-origin:50.1% 13.9%;animation:deck-sparkle 1.6s ease-in-out infinite}
+@keyframes deck-sparkle{0%,100%{transform:scale(1) rotate(0deg);opacity:1}50%{transform:scale(.78) rotate(18deg);opacity:.7}}
+

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<!--
+  Freight invoice — design 3 ("Detailed / Mono"). Pairs with statement_3.html.
+  Print-first monochrome: survives black-and-white printing and faxing to a broker's AP desk.
+  No page tint, no dark theme, no remote fonts, no full-bleed colour bands.
+
+  Optional keys — rendered only when supplied:
+    carrier_mc, invoice_due_date, invoice_po, invoice_other, load_number, stop.appt_ref
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Invoice {{ invoice_number | default('') }} — {{ carrier_name | default('') }}</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  @page { size: letter; margin: 14mm 13mm; }
+
+  body { font-family: "Helvetica Neue", Arial, Helvetica, sans-serif; font-size: 10px;
+         color: #111; line-height: 1.35; background: #fff; }
+  table { border-collapse: collapse; }
+  .muted { color: #767676; }
+  .num { text-align: right; white-space: nowrap; }
+
+  table.lay { width: 100%; }
+  table.lay > tbody > tr > td { vertical-align: top; padding: 0; border: none; }
+
+  /* header */
+  .top { border-top: 3px solid #111; padding-top: 9px; margin-bottom: 10px; }
+  .title { font-size: 15px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
+  .co { font-size: 11px; font-weight: 600; margin-top: 2px; }
+  .logo { max-height: 34px; margin-bottom: 5px; }
+  .hdr-r { width: 240px; }
+  table.meta { width: 100%; }
+  table.meta td { padding: 2px 0; border: none; font-size: 9.5px; }
+  table.meta .mk { text-transform: uppercase; letter-spacing: 1px; font-size: 8px; color: #767676; }
+  table.meta .mv { text-align: right; font-weight: 700; }
+  .stamp { display: inline-block; border: 1px solid #111; padding: 1px 7px; font-size: 8px;
+           text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; }
+
+  /* boxed parties */
+  table.facts { width: 100%; margin-bottom: 12px; }
+  table.facts td { border: 1px solid #111; padding: 6px 8px; vertical-align: top; width: 50%; }
+  .k { text-transform: uppercase; font-size: 7.5px; letter-spacing: 1.4px; color: #767676; margin-bottom: 2px; }
+  .v { font-size: 11px; font-weight: 700; }
+
+  /* sections + tables */
+  .section-bar { background: #111; color: #fff; padding: 3.5px 8px; margin: 12px 0 0;
+                 font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; }
+  table.data { width: 100%; }
+  table.data thead { display: table-header-group; }
+  table.data th { text-align: left; font-size: 8px; text-transform: uppercase; letter-spacing: 1px;
+                  font-weight: 700; border: 1px solid #111; background: #ededed; padding: 4px 6px; }
+  table.data td { border: 1px solid #c9c9c9; padding: 4px 6px; vertical-align: top; }
+  table.data tr { page-break-inside: avoid; }
+  table.data .sub { display: block; color: #767676; font-size: 8.5px; margin-top: 1px; }
+  table.data tr.tot td { background: #ededed; border-top: 1.5px solid #111; font-weight: 700; }
+  .empty { color: #999; font-style: italic; }
+
+  .stop-tag { display: inline-block; min-width: 14px; padding: 0 4px; margin-right: 5px;
+              border: 1px solid #111; font-size: 8px; font-weight: 700; text-align: center;
+              letter-spacing: .5px; }
+  .stop-tag.drop { background: #111; color: #fff; }
+  .stop-name { font-weight: 700; }
+
+  /* balance */
+  table.balance { width: 62%; margin-left: auto; margin-top: 14px; page-break-inside: avoid; }
+  table.balance td { padding: 4px 8px; border: none; }
+  table.balance tr.sub td { border-top: 1px solid #c9c9c9; }
+  table.balance tr.due td { border-top: 2px solid #111; border-bottom: 2px solid #111;
+                            font-size: 15px; font-weight: 700; padding: 7px 8px; }
+
+  /* remit + terms */
+  .remit { margin-top: 14px; page-break-inside: avoid; }
+  .terms { margin-top: 14px; border: 1px solid #111; page-break-inside: avoid; }
+  .terms-hd { background: #ededed; border-bottom: 1px solid #111; padding: 3px 8px;
+              font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; }
+  .terms-bd { padding: 7px 8px; font-size: 9px; color: #444; line-height: 1.6; }
+</style>
+</head>
+<body>
+{% set params = params if params is mapping else {} %}
+
+<!-- ============ header ============ -->
+<div class="top">
+  <table class="lay">
+    <tbody>
+      <tr>
+        <td>
+          {% if (params.show_carrier_logo | default(true)) and carrier_logo_url %}<div><img class="logo" src="{{ carrier_logo_url }}" alt=""></div>{% endif %}
+          <div class="title">Invoice</div>
+          <div class="co">{{ carrier_name | default('') }}</div>
+          <div class="muted">
+            {% if params.show_carrier_address | default(true) %}{{ carrier_address | default('') }}<br>{% endif %}
+            {% if carrier_mc %}MC {{ carrier_mc }}<br>{% endif %}
+            {% if params.show_carrier_phone | default(true) %}{{ carrier_phone | default('') }}{% endif %}
+            {% if (params.show_carrier_phone | default(true)) and (params.show_carrier_email | default(true)) %} · {% endif %}
+            {% if params.show_carrier_email | default(true) %}{{ carrier_email | default('') }}{% endif %}
+          </div>
+        </td>
+        <td class="hdr-r">
+          <table class="meta">
+            <tbody>
+              <tr><td class="mk">Invoice no.</td><td class="mv">{{ invoice_number | default('') }}</td></tr>
+              {% if params.show_invoice_date | default(true) %}<tr><td class="mk">Invoice date</td><td class="mv">{{ invoice_date | default('') }}</td></tr>{% endif %}
+              {% if invoice_due_date %}<tr><td class="mk">Due date</td><td class="mv">{{ invoice_due_date }}</td></tr>{% endif %}
+              {% if params.show_invoice_terms | default(true) %}<tr><td class="mk">Terms</td><td class="mv">{{ invoice_terms | default('') }}</td></tr>{% endif %}
+              {% if params.show_invoice_ref | default(true) %}<tr><td class="mk">Reference</td><td class="mv">{{ invoice_ref | default('') }}</td></tr>{% endif %}
+              {% if load_number %}<tr><td class="mk">Load no.</td><td class="mv">{{ load_number }}</td></tr>{% endif %}
+              {% if invoice_po %}<tr><td class="mk">PO no.</td><td class="mv">{{ invoice_po }}</td></tr>{% endif %}
+              {% if invoice_other %}<tr><td class="mk">Other no.</td><td class="mv">{{ invoice_other }}</td></tr>{% endif %}
+              {% if params.show_invoice_status | default(true) %}<tr><td class="mk">Status</td><td class="mv"><span class="stamp">{{ invoice_status | default('') }}</span></td></tr>{% endif %}
+            </tbody>
+          </table>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============ bill to / remit to ============ -->
+{% if (params.show_bill_to_section | default(true)) or (params.payment_show_remit_to | default(true)) %}
+<table class="facts">
+  <tbody>
+    <tr>
+      {% if params.show_bill_to_section | default(true) %}
+      <td>
+        <div class="k">Bill to</div>
+        <div class="v">{{ bill_to_name | default('') }}</div>
+        <div class="muted">{{ bill_to_address_html | default('') | safe }}</div>
+      </td>
+      {% endif %}
+      {% if params.payment_show_remit_to | default(true) %}
+      <td>
+        <div class="k">Remit payment to</div>
+        <div class="v">{{ remit_to_name | default('') }}</div>
+        <div class="muted">{{ remit_to_address_html | default('') | safe }}</div>
+      </td>
+      {% endif %}
+    </tr>
+  </tbody>
+</table>
+{% endif %}
+
+<!-- ============ trip ============ -->
+{% if params.show_trip_info_section | default(true) %}
+<div class="section-bar">Trip information</div>
+<table class="data">
+  <thead>
+    <tr>
+      <th style="width:45%">Stop &amp; address</th>
+      {% if params.trip_show_appt_time_col | default(true) %}<th style="width:25%">Appointment</th>{% endif %}
+      <th style="width:30%">Equipment / reference</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for stop in stops | default([]) %}
+    {%- set sc = stop.indicator_class | default(stop.stop_num_class, true) | default('pickup', true) -%}
+    <tr>
+      <td>
+        <span class="stop-tag{% if 'drop' in sc %} drop{% endif %}">{{ stop.indicator | default('P') }}</span><span class="stop-name">{{ stop.name | default('') }}</span>
+        <span class="sub">{{ stop.address_html | default('') | safe }}</span>
+      </td>
+      {% if params.trip_show_appt_time_col | default(true) %}<td>{{ stop.appt_time_html | default('—') | safe }}</td>{% endif %}
+      <td>
+        {{ stop.equipment | default('—') }}
+        {% if stop.appt_ref %}<span class="sub">{{ stop.appt_ref }}</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    {% if not stops %}<tr><td colspan="3" class="empty">No stops recorded on this invoice.</td></tr>{% endif %}
+  </tbody>
+</table>
+{% endif %}
+
+<!-- ============ charges ============ -->
+{% if params.show_payment_section | default(true) %}
+<div class="section-bar">Charges</div>
+<table class="data">
+  <thead>
+    <tr><th style="width:55%">Description</th><th style="width:22%">Type</th><th class="num" style="width:23%">Amount</th></tr>
+  </thead>
+  <tbody>
+    {% if params.payment_show_hauling_rate | default(true) %}
+    <tr><td>Hauling rate</td><td class="muted">Line haul</td><td class="num">{{ hauling_rate | default('') }}</td></tr>
+    {% endif %}
+    {% for fee in fee_lines | default([]) %}
+    <tr><td>{{ fee.name }}</td><td class="muted">{{ fee.type | default('Accessorial') }}</td><td class="num">{{ fee.amount }}</td></tr>
+    {% endfor %}
+    {% if params.payment_show_total_quote | default(true) %}
+    <tr class="tot"><td colspan="2">Total quote</td><td class="num">{{ total_quote | default('') }}</td></tr>
+    {% endif %}
+  </tbody>
+</table>
+
+<table class="balance">
+  <tbody>
+    {% if params.payment_show_total_quote | default(true) %}
+    <tr class="sub"><td>Subtotal</td><td class="num">{{ total_quote | default('') }}</td></tr>
+    {% endif %}
+    {% if params.payment_show_balance_due | default(true) %}
+    <tr class="due"><td>Balance due</td><td class="num">{{ balance_due | default('') }}</td></tr>
+    {% endif %}
+  </tbody>
+</table>
+{% endif %}
+
+<!-- ============ terms ============ -->
+{% if params.show_terms_section | default(true) %}
+<div class="terms">
+  <div class="terms-hd">Invoice terms</div>
+  <div class="terms-bd">{{ terms_text | default('') }}</div>
+</div>
+{% endif %}
+
+</body>
+</html>

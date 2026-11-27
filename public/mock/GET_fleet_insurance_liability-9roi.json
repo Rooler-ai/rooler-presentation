@@ -1,0 +1,1 @@
+[{"search":"","status":422,"body":{"detail":{"code":"needs_one_company","message":"2 companies are selected; this operation needs exactly one company","selected":2}}}]

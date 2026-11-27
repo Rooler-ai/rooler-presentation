@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<!--
+  Driver settlement statement — design 2 ("Compact").
+  Rendered by app/templates/services/payroll_renderer.py. Same context as statement_1.
+
+  Layout: driver-first header, three-column figures strip, rule-based tables with shaded
+  totals rows. WeasyPrint-targeted: table layout (no flexbox/grid), repeating headers.
+
+
+  Per-load pay basis (optional, falls back to statement.contract_type / statement.rate):
+    l.contract_type — display label for the load's contract, e.g. "Percent 88%", "company_cpm"
+    l.rate          — headline rate for that load, e.g. "88%", "$0.88/mi", "$500 flat"
+    l.rate_detail   — the worked calculation, e.g. "$0.88/mi × 1,645 loaded + $0.6/mi × 721 deadhead"
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ statement.number }}</title>
+  <style>
+    @page { size: A4; margin: 14mm 13mm 15mm; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, "Helvetica Neue", sans-serif; color: #22303c; font-size: 10.5px;
+           line-height: 1.4; margin: 0; }
+    table { border-collapse: collapse; }
+    .muted { color: #6b7280; }
+    .num { text-align: right; white-space: nowrap; }
+    .neg { color: #b42318; }
+
+    table.lay { width: 100%; }
+    table.lay > tbody > tr > td { vertical-align: top; padding: 0; border: none; }
+
+    /* ---------- header ---------- */
+    .hdr { margin-bottom: 10px; }
+    .driver-name { font-size: 17px; font-weight: 700; color: #12324f; text-transform: uppercase; letter-spacing: .4px; }
+    .doc-kicker { font-size: 9px; text-transform: uppercase; letter-spacing: 1.4px; color: #0b5394;
+                  font-weight: 700; margin-bottom: 2px; }
+    .hdr-r { text-align: right; width: 250px; }
+    .hdr-r .co { font-size: 12.5px; font-weight: 700; color: #12324f; }
+    .logo { max-height: 34px; margin-bottom: 4px; }
+    .chip { display: inline-block; margin-top: 4px; padding: 1.5px 8px; border-radius: 9px;
+            background: #e8f0f8; color: #0b5394; font-size: 8.5px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ---------- figures strip ---------- */
+    .strip { width: 100%; border-top: 1px solid #d8e0e8; border-bottom: 1px solid #d8e0e8;
+             margin: 10px 0 14px; }
+    .strip > tbody > tr > td { vertical-align: top; padding: 9px 12px; width: 36%; }
+    .strip > tbody > tr > td + td { border-left: 1px solid #e5eaef; }
+    .strip > tbody > tr > td.narrow { width: 30%; }
+    table.kv td.k { white-space: nowrap; padding-right: 8px; }
+    table.kv { width: 100%; }
+    table.kv td { padding: 1.5px 0; border: none; }
+    table.kv td.v { text-align: right; font-weight: 600; }
+    table.kv tr.big td { padding-top: 5px; border-top: 1px solid #d8e0e8; font-size: 13px; font-weight: 700; color: #12324f; }
+    table.kv tr.big td.k { text-transform: uppercase; letter-spacing: .8px; font-size: 10px; }
+
+    /* ---------- sections ---------- */
+    .section-title { font-size: 12px; font-weight: 700; color: #12324f; margin: 16px 0 5px; }
+    table.data { width: 100%; }
+    table.data thead { display: table-header-group; }
+    table.data th { text-align: left; font-size: 9px; font-weight: 700; color: #0b5394;
+                    border-bottom: 1px solid #b9cbdd; padding: 4px 7px; }
+    table.data td { padding: 5px 7px; border-bottom: 1px solid #eef2f6; vertical-align: top; }
+    table.data tr { page-break-inside: avoid; }
+    table.data .sub { display: block; color: #8593a0; font-size: 9px; margin-top: 1px; }
+    table.data tr.tot td { background: #f1f4f7; border-bottom: none; border-top: 1px solid #d8e0e8;
+                           font-weight: 700; color: #12324f; }
+    table.data tr.tot td.neg { color: #b42318; }
+    table.data .tag { display: inline-block; background: #e8f0f8; border-radius: 3px; padding: .5px 5px;
+                      font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #0b5394; }
+    table.data .rate { color: #22303c; font-weight: 600; }
+    .empty { color: #9aa5b1; font-style: italic; }
+
+    /* ---------- payout ---------- */
+    .payout { width: 100%; margin-top: 18px; border-top: 2px solid #0b5394; page-break-inside: avoid; }
+    .payout td { border: none; padding: 8px 2px 0; }
+    .payout .lbl { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #12324f; }
+    .payout .sub { display: block; font-weight: 400; text-transform: none; letter-spacing: 0;
+                   color: #6b7280; font-size: 9.5px; margin-top: 2px; }
+    .payout .amt { text-align: right; font-size: 20px; font-weight: 700; color: #0b5394; }
+
+  </style>
+</head>
+<body>
+
+  <!-- ============ header ============ -->
+  <table class="lay hdr">
+    <tbody>
+      <tr>
+        <td>
+          <div class="doc-kicker">{{ doc_title }}</div>
+          <div class="driver-name">{{ driver.name }}</div>
+          <div class="muted">
+            {%- if driver.email and driver.email != "—" %}{{ driver.email }}{% endif -%}
+            {%- if driver.email and driver.email != "—" and driver.phone and driver.phone != "—" %} · {% endif -%}
+            {%- if driver.phone and driver.phone != "—" %}{{ driver.phone }}{% endif -%}
+            {%- if ((driver.email and driver.email != "—") or (driver.phone and driver.phone != "—")) and driver.secondary_phone and driver.secondary_phone != "—" %} · {% endif -%}
+            {%- if driver.secondary_phone and driver.secondary_phone != "—" %}{{ driver.secondary_phone }}{% endif -%}
+          </div>
+          {% if params.show_driver_contract %}
+          <div class="muted">{{ statement.contract_type }}{% if statement.rate and statement.rate != "—" %} · {{ statement.rate }}{% endif %}</div>
+          {% endif %}
+          {% if params.show_status_badge %}<span class="chip">{{ statement.status }}</span>{% endif %}
+        </td>
+        <td class="hdr-r">
+          {% if params.show_logo and company.logo_url %}<div><img class="logo" src="{{ company.logo_url }}" alt=""></div>{% endif %}
+          <div class="co">{{ company.name }}</div>
+          <div class="muted">{{ company.address_html | safe }}</div>
+          <div class="muted">
+            {%- if company.phone and company.phone != "—" %}{{ company.phone }}{% endif -%}
+            {%- if company.phone and company.phone != "—" and company.email and company.email != "—" %} · {% endif -%}
+            {%- if company.email and company.email != "—" %}{{ company.email }}{% endif -%}
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ============ figures strip ============ -->
+  <table class="strip">
+    <tbody>
+      <tr>
+        <td class="narrow">
+          <table class="kv">
+            <tbody>
+              <tr><td class="k">Statement</td><td class="v">{{ statement.number }}</td></tr>
+              {% if statement.run_reference %}<tr><td class="k">Payroll run</td><td class="v">{{ statement.run_reference }}</td></tr>{% endif %}
+              <tr><td class="k">Period</td><td class="v">{{ statement.period }}</td></tr>
+              <tr><td class="k">Issued</td><td class="v">{{ generated_at }}</td></tr>
+            </tbody>
+          </table>
+        </td>
+        <td>
+          <table class="kv">
+            <tbody>
+              <tr><td class="k">Total trips</td><td class="v">{{ totals.trips }}</td></tr>
+              <tr><td class="k">Total miles</td><td class="v">{{ totals.miles }}</td></tr>
+              <tr><td class="k">Load pay</td><td class="v">{{ totals.trip_gross }}</td></tr>
+              <tr><td class="k">Additional pay</td><td class="v">{{ totals.pays }}</td></tr>
+            </tbody>
+          </table>
+        </td>
+        <td>
+          <table class="kv">
+            <tbody>
+              <tr><td class="k">Gross</td><td class="v">{{ totals.gross }}</td></tr>
+              <tr><td class="k neg">Charges</td><td class="v neg">({{ totals.charges }})</td></tr>
+              <tr class="big"><td class="k">Payout</td><td class="v">{{ totals.net }}</td></tr>
+            </tbody>
+          </table>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ============ loads ============ -->
+  {% if params.show_loads %}
+  <div class="section-title">Trips</div>
+  <table class="data">
+    <thead>
+      <tr>
+        <th style="width:12%">Load</th>
+        <th style="width:16%">PU</th>
+        <th style="width:16%">DEL</th>
+        <th style="width:21%">Contract / rate</th>
+        {% if show_split_miles %}<th class="num">Loaded</th>
+        <th class="num">Empty</th>{% endif %}
+        {% if show_total_miles %}<th class="num">Total mi</th>{% endif %}
+        {% if show_gross %}<th class="num">Gross</th>{% endif %}
+        <th class="num" style="width:15%">Driver pay</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in loads %}
+      {%- set l_contract = l.contract_type | default(statement.contract_type, true) -%}
+      {%- set l_rate = l.rate | default(statement.rate, true) -%}
+      <tr>
+        <td>
+          <strong>{{ l.load_number }}</strong>
+          {% if l.notes %}<span class="sub">{{ l.notes }}</span>{% endif %}
+        </td>
+        <td>
+          {{ l.origin }}
+          {% if l.pickup_date and l.pickup_date != "—" %}<span class="sub">{{ l.pickup_date }}</span>{% endif %}
+        </td>
+        <td>
+          {{ l.destination }}
+          {% if l.delivery_date and l.delivery_date != "—" %}<span class="sub">{{ l.delivery_date }}</span>{% endif %}
+        </td>
+        <td>
+          {% if l_contract and l_contract != "—" %}<span class="tag">{{ l_contract | replace("_", " ") }}</span>{% endif %}
+          {% if l_rate and l_rate != "—" %}<span class="sub rate">{{ l_rate }}</span>{% endif %}
+          {% if l.rate_detail and l.rate_detail != "—" %}<span class="sub">{{ l.rate_detail }}</span>{% endif %}
+          {% if not (l_contract and l_contract != "—") and not (l_rate and l_rate != "—") and not (l.rate_detail and l.rate_detail != "—") %}<span class="sub">—</span>{% endif %}
+        </td>
+        {% if show_split_miles %}<td class="num">{{ l.loaded_miles }}</td>
+        <td class="num">{{ l.empty_miles }}</td>{% endif %}
+        {% if show_total_miles %}<td class="num">{{ l.total_miles }}</td>{% endif %}
+        {% if show_gross %}<td class="num">{{ l.gross_rate }}</td>{% endif %}
+        <td class="num">{{ l.driver_pay }}</td>
+      </tr>
+      {% endfor %}
+      {% if has_loads %}
+      <tr class="tot">
+        <td colspan="3">Totals</td>
+        <td></td>
+        {% if show_split_miles %}<td class="num">{{ totals.loaded_miles }}</td>
+        <td class="num">{{ totals.empty_miles }}</td>{% endif %}
+        {% if show_total_miles %}<td class="num">{{ totals.miles }}</td>{% endif %}
+        {% if show_gross %}<td class="num"></td>{% endif %}
+        <td class="num">{{ totals.trip_gross }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="{{ trip_col_count }}" class="empty">No loads on this statement.</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <!-- ============ pays ============ -->
+  {% if params.show_pays and has_pays %}
+  <div class="section-title">Additional pay</div>
+  <table class="data">
+    <thead><tr><th style="width:28%">Type</th><th>Description</th><th class="num" style="width:110px">Amount</th></tr></thead>
+    <tbody>
+      {% for p in pays %}
+      <tr>
+        <td>{{ p.type }}{% if p.detail %}<span class="sub">{{ p.detail }}</span>{% endif %}</td>
+        <td>{{ p.description }}</td>
+        <td class="num">{{ p.amount }}</td>
+      </tr>
+      {% endfor %}
+      <tr class="tot"><td colspan="2">Totals</td><td class="num">{{ totals.pays }}</td></tr>
+    </tbody>
+  </table>
+  {% endif %}
+
+  <!-- ============ charges ============ -->
+  {% if params.show_charges and has_charges %}
+  <div class="section-title">Charges &amp; deductions</div>
+  <table class="data">
+    <thead><tr><th style="width:28%">Type</th><th>Description</th><th class="num" style="width:110px">Charge</th></tr></thead>
+    <tbody>
+      {% for c in charges %}
+      <tr>
+        <td>{{ c.type }}{% if c.detail %}<span class="sub">{{ c.detail }}</span>{% endif %}</td>
+        <td>{{ c.description }}{% if c.notes %}<span class="sub">{{ c.notes }}</span>{% endif %}</td>
+        <td class="num neg">{{ c.amount }}</td>
+      </tr>
+      {% endfor %}
+      <tr class="tot"><td colspan="2">Totals</td><td class="num neg">{{ totals.charges }}</td></tr>
+    </tbody>
+  </table>
+  {% endif %}
+
+  <!-- ============ payout ============ -->
+  <table class="lay payout">
+    <tbody>
+      <tr>
+        <td class="lbl">
+          Net payout
+        </td>
+        <td class="amt">{{ totals.net }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+
+</body>
+</html>

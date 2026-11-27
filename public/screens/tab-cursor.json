@@ -1,0 +1,58 @@
+{
+ "driver-main": {
+  "x": 51,
+  "y": 164
+ },
+ "driver-documents": {
+  "x": 646,
+  "y": 164
+ },
+ "driver-fleet": {
+  "x": 274,
+  "y": 164
+ },
+ "driver-trips": {
+  "x": 366,
+  "y": 164
+ },
+ "driver-safety": {
+  "x": 893,
+  "y": 164
+ },
+ "driver-events": {
+  "x": 1143,
+  "y": 164
+ },
+ "driver-hr": {
+  "x": 1244,
+  "y": 164
+ },
+ "truck-main": {
+  "x": 51,
+  "y": 142
+ },
+ "truck-maintenance": {
+  "x": 284,
+  "y": 142
+ },
+ "truck-documents": {
+  "x": 422,
+  "y": 142
+ },
+ "truck-pti": {
+  "x": 630,
+  "y": 142
+ },
+ "truck-inspections": {
+  "x": 750,
+  "y": 142
+ },
+ "truck-claims": {
+  "x": 1130,
+  "y": 142
+ },
+ "truck-history": {
+  "x": 1344,
+  "y": 142
+ }
+}

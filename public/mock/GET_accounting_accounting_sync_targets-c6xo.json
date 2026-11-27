@@ -1,0 +1,1 @@
+[{"search":"","status":200,"body":{"items":[{"company":{"uuid":"ff19adbc-6afc-40fc-94bb-334c4f2dbd4d","name":"Acme Logistics"},"targets":[{"connection_uuid":"80461084-bc75-4a40-a1d5-066b7711005d","provider_key":"quickbooks-sandbox","provider_name":"QuickBooks Online (Sandbox)","owner_scope":"company","push_mode":"manual"}]}]}}]

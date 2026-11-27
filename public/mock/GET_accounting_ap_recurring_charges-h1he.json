@@ -1,0 +1,1 @@
+[{"search":"?page=1&limit=100&filters=%7B%22truck.uuid%22:%7B%22$eq%22:%22d36fe4bb-7233-451f-8aa7-692939cdb9d3%22%7D%7D","status":200,"body":{"items":[],"meta":{"total":0,"page":1,"limit":100,"total_pages":0,"has_next":false,"has_prev":false}}}]

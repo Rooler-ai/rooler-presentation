@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<!--
+  Vendor bill — design 1 ("Classic"). Pairs with statement_1.html and invoice_1.html.
+  Print-first: no @media screen card, no remote fonts, no full-bleed colour bands
+  (WeasyPrint clips those to the content box). Table layout only, repeating headers.
+
+  Trip detail: pickup and delivery are combined into one Lane cell, and driver pay gets
+  its own column (params.trip_show_pay_subline still controls it) instead of stacking
+  under gross.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Bill {{ bill_number | default('') }} — {{ vendor_name | default('') }}</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  @page { size: letter; margin: 14mm 13mm; }
+
+  body { font-family: "Helvetica Neue", Arial, Helvetica, sans-serif; font-size: 10.5px;
+         color: #1f2933; line-height: 1.35; background: #fff; }
+  table { border-collapse: collapse; }
+  .muted { color: #6b7280; }
+  .num { text-align: right; white-space: nowrap; }
+  .neg { color: #b42318; }
+
+  table.lay { width: 100%; }
+  table.lay > tbody > tr > td { vertical-align: top; padding: 0; border: none; }
+
+  /* header */
+  .doc-title { font-size: 19px; font-weight: 700; color: #102a43; letter-spacing: .6px;
+               text-transform: uppercase; margin-bottom: 2px; }
+  .co-name { font-weight: 700; font-size: 12.5px; color: #102a43; }
+  .logo { max-height: 40px; margin-bottom: 6px; }
+  .hdr-r { width: 245px; }
+  table.meta { width: 100%; }
+  table.meta td { padding: 2.5px 0; border: none; }
+  table.meta .mk { color: #829ab1; text-transform: uppercase; font-size: 8.5px; letter-spacing: 1px; }
+  table.meta .mv { text-align: right; font-weight: 600; color: #102a43; }
+  .rule { border-bottom: 2px solid #102a43; margin: 10px 0 12px; }
+
+  /* vendor + summary panels */
+  table.panels { width: 100%; margin-bottom: 4px; }
+  table.panels > tbody > tr > td { vertical-align: top; border: 1px solid #d5dfe9; padding: 0; }
+  table.panels > tbody > tr > td.gap { width: 12px; border: none; }
+  .panel-hd { background: #f2f6fa; border-bottom: 1px solid #d5dfe9; padding: 3px 9px;
+              text-transform: uppercase; font-size: 8.5px; letter-spacing: 1.2px;
+              color: #627d98; font-weight: 700; }
+  .panel-bd { padding: 7px 9px; }
+  .panel-bd .name { font-weight: 700; font-size: 12px; color: #102a43; margin-bottom: 2px; }
+  table.kv { width: 100%; }
+  table.kv td { padding: 3.5px 9px; border-bottom: 1px solid #eef2f6; }
+  table.kv tr:last-child td { border-bottom: none; }
+  table.kv tr.alt td { background: #fafbfd; }
+  table.kv tr.tot td { border-top: 1px solid #d5dfe9; font-weight: 700; color: #102a43; }
+
+  /* sections + tables */
+  .section-bar { page-break-after: avoid; background: #102a43; color: #fff; padding: 4px 9px; margin: 14px 0 0;
+                 font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.4px; }
+  table.data { width: 100%; }
+  table.data thead { display: table-header-group; }
+  table.data th { background: #f2f6fa; text-align: left; font-size: 8.5px; text-transform: uppercase;
+                  letter-spacing: .8px; color: #486581; font-weight: 700;
+                  border: 1px solid #d5dfe9; padding: 5px 7px; }
+  table.data td { border: 1px solid #e3eaf1; padding: 5px 7px; vertical-align: top; }
+  table.data tr { page-break-inside: avoid; }
+  table.data .sub { display: block; color: #7b8794; font-size: 9px; margin-top: 1px; }
+  table.data tr.tot td { background: #f2f6fa; border-top: 1.5px solid #b9c8d8;
+                         font-weight: 700; color: #102a43; }
+  table.data tr.tot td.neg { color: #b42318; }
+  .tag { display: inline-block; background: #eef3f8; border: 1px solid #d5dfe9; border-radius: 3px;
+         padding: .5px 5px; font-size: 8.5px; font-weight: 700; text-transform: uppercase;
+         letter-spacing: .6px; color: #334e68; }
+  .empty { color: #9aa5b1; font-style: italic; }
+
+  /* net pay */
+  .net { margin-top: 16px; page-break-inside: avoid; }
+  table.ledger { width: 46%; margin-left: auto; }
+  table.ledger td { padding: 4px 9px; border: none; }
+  table.ledger tr.sub td { border-bottom: 1px solid #e3eaf1; color: #4b5563; }
+  table.ledger tr.due td { border-top: 2px solid #102a43; border-bottom: 2px solid #102a43;
+                           padding: 8px 9px; font-weight: 700; color: #102a43; }
+  table.ledger tr.due td.lbl { font-size: 11.5px; text-transform: uppercase; letter-spacing: 1.2px; }
+  table.ledger tr.due td.amt { font-size: 18px; text-align: right; }
+
+  /* trip detail */
+  .settle-hd { border: 1px solid #d5dfe9; border-bottom: none; background: #f2f6fa;
+               padding: 5px 9px; margin-top: 12px; page-break-inside: avoid; page-break-after: avoid; }
+  .settle-hd table { width: 100%; }
+  .settle-hd td { border: none; padding: 0; vertical-align: top; }
+  .settle-hd .k { text-transform: uppercase; font-size: 8px; letter-spacing: 1.2px; color: #829ab1; }
+  .settle-hd .v { font-weight: 700; color: #102a43; }
+</style>
+</head>
+<body>
+{% set params = params if params is mapping else {} %}
+
+<!-- ============ header ============ -->
+<table class="lay">
+  <tbody>
+    <tr>
+      <td>
+        {% if carrier_logo_url %}<div><img class="logo" src="{{ carrier_logo_url }}" alt=""></div>{% endif %}
+        <div class="doc-title">Bill</div>
+        <div class="co-name">{{ carrier_name | default('') }}</div>
+        {% if params.show_carrier_address | default(true) %}<div class="muted">{{ carrier_address_html | default('') | safe }}</div>{% endif %}
+        {% if (params.show_bill_subtitle | default(true)) and bill_subtitle %}<div class="muted">{{ bill_subtitle }}</div>{% endif %}
+      </td>
+      <td class="hdr-r">
+        <table class="meta">
+          <tbody>
+            <tr><td class="mk">Bill no.</td><td class="mv">{{ bill_number | default('—') }}</td></tr>
+            {% if params.show_bill_date | default(true) %}<tr><td class="mk">Bill date</td><td class="mv">{{ bill_date | default('—') }}</td></tr>{% endif %}
+            {% if params.show_period | default(true) %}
+            <tr><td class="mk">Period start</td><td class="mv">{{ period_start | default('—') }}</td></tr>
+            <tr><td class="mk">Period end</td><td class="mv">{{ period_end | default('—') }}</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<div class="rule"></div>
+
+<!-- ============ vendor + summary ============ -->
+<table class="panels">
+  <tbody>
+    <tr>
+      {% if params.show_vendor_section | default(true) %}
+      <td>
+        <div class="panel-hd">Vendor</div>
+        <div class="panel-bd">
+          <div class="name">{{ vendor_name | default('') }}</div>
+          {% if vendor_sub %}<div class="muted">{{ vendor_sub }}</div>{% endif %}
+        </div>
+        <table class="kv">
+          <tbody>
+            {% if params.vendor_show_trucks | default(true) %}<tr><td>Trucks</td><td class="num">{{ trucks_count | default(0) }}</td></tr>{% endif %}
+            {% if params.vendor_show_drivers | default(true) %}<tr class="alt"><td>Drivers</td><td class="num">{{ drivers_count | default(0) }}</td></tr>{% endif %}
+            {% if params.vendor_show_trips | default(true) %}<tr><td>Trips</td><td class="num">{{ trips_count | default(0) }}</td></tr>{% endif %}
+          </tbody>
+        </table>
+      </td>
+      <td class="gap"></td>
+      {% endif %}
+      {% if params.show_summary_section | default(true) %}
+      <td>
+        <div class="panel-hd">Bill summary</div>
+        <table class="kv">
+          <tbody>
+            <tr><td>Total gross bill amount</td><td class="num">{{ total_gross | default('') }}</td></tr>
+            <tr class="alt"><td>Total deductions</td><td class="num neg">{{ total_deductions | default('') }}</td></tr>
+            <tr class="tot"><td>Total net bill amount</td><td class="num">{{ total_net | default('') }}</td></tr>
+          </tbody>
+        </table>
+      </td>
+      {% endif %}
+    </tr>
+  </tbody>
+</table>
+
+<!-- ============ bill information ============ -->
+{% if params.show_bill_info_section | default(true) %}
+<div class="section-bar">Bill information</div>
+<table class="data">
+  <thead>
+    <tr>
+      <th style="width:18%">Nature</th>
+      <th style="width:40%">Description</th>
+      <th class="num" style="width:12%">Quantity</th>
+      <th class="num" style="width:15%">Rate</th>
+      <th class="num" style="width:15%">Total amount</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for li in line_items | default([]) %}
+    <tr>
+      <td>{% if li.nature_label %}<span class="tag">{{ li.nature_label }}</span>{% endif %}</td>
+      <td>{{ li.description or '' }}</td>
+      <td class="num">{{ li.quantity or '' }}</td>
+      <td class="num{% if li.negative %} neg{% endif %}">{{ li.rate or '' }}</td>
+      <td class="num{% if li.negative %} neg{% endif %}">{{ li.total or '' }}</td>
+    </tr>
+    {% endfor %}
+    {% if not line_items %}<tr><td colspan="5" class="empty">No line items on this bill.</td></tr>{% endif %}
+    <tr class="tot"><td colspan="4">Total</td><td class="num">{{ line_items_total or '' }}</td></tr>
+  </tbody>
+</table>
+{% endif %}
+
+<!-- ============ deductions ============ -->
+{% if params.show_deductions_section | default(true) %}
+<div class="section-bar">Deductions</div>
+<table class="data">
+  <thead>
+    <tr>
+      <th style="width:22%">Type</th>
+      <th style="width:36%">Description</th>
+      <th class="num" style="width:12%">Quantity</th>
+      <th class="num" style="width:15%">Rate</th>
+      <th class="num" style="width:15%">Total amount</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for d in deductions | default([]) %}
+    <tr>
+      <td>{{ d.deduction_type or '' }}</td>
+      <td>{{ d.description or '—' }}</td>
+      <td class="num">{{ d.quantity or '—' }}</td>
+      <td class="num">{{ d.rate or '' }}</td>
+      <td class="num neg">{{ d.total or '' }}</td>
+    </tr>
+    {% endfor %}
+    {% if not deductions %}<tr><td colspan="5" class="empty">No deductions on this bill.</td></tr>{% endif %}
+    <tr class="tot"><td colspan="4">Total deductions</td><td class="num neg">{{ deductions_total or '' }}</td></tr>
+  </tbody>
+</table>
+{% endif %}
+
+<!-- ============ balance recoveries ============ -->
+{% if balances %}
+<div class="section-bar">Balance recoveries</div>
+<table class="data">
+  <thead>
+    <tr><th style="width:32%">Account</th><th style="width:53%">Description</th><th class="num" style="width:15%">Amount</th></tr>
+  </thead>
+  <tbody>
+    {% for b in balances %}
+    <tr><td>{{ b.type_name or '' }}</td><td>{{ b.description or '—' }}</td><td class="num neg">{{ b.total or '' }}</td></tr>
+    {% endfor %}
+    <tr class="tot"><td colspan="2">Total recovered</td><td class="num neg">{{ balances_total or '' }}</td></tr>
+  </tbody>
+</table>
+{% endif %}
+
+<!-- ============ net pay ============ -->
+{% if params.show_net_pay_section | default(true) %}
+<div class="net">
+  <table class="ledger">
+    <tbody>
+      <tr class="sub"><td>Gross bill</td><td class="num">{{ total_gross | default('') }}</td></tr>
+      <tr class="sub"><td>Total deductions</td><td class="num neg">{{ total_deductions_neg | default('') }}</td></tr>
+      <tr class="due"><td class="lbl">Net pay</td><td class="amt">{{ total_net | default('') }}</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- ============ trip detail ============ -->
+{% if params.show_trip_detail_section | default(true) %}
+<div class="section-bar">Total gross — trip detail</div>
+{% for s in settlements | default([]) %}
+<div class="settle-hd">
+  <table>
+    <tbody>
+      <tr>
+        <td style="width:40%"><div class="k">Driver</div><div class="v">{{ s.driver_name or '—' }}</div></td>
+        <td style="width:35%"><div class="k">Settlement</div><div class="v">{{ s.settlement_number or '—' }}</div></td>
+        <td style="width:25%"><div class="k">Unit</div><div class="v">{{ s.unit_number or '—' }}</div></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<table class="data">
+  <thead>
+    <tr>
+      <th style="width:14%">Load #</th>
+      <th style="width:34%">Lane</th>
+      <th class="num" style="width:11%">Loaded</th>
+      <th class="num" style="width:10%">Empty</th>
+      <th class="num" style="width:11%">Total mi</th>
+      <th class="num" style="width:10%">Gross</th>
+      {% if params.trip_show_pay_subline | default(true) %}<th class="num" style="width:10%">Pay</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for ld in s.loads | default([]) %}
+    <tr>
+      <td><strong>{{ ld.load_number or '—' }}</strong></td>
+      <td>
+        {{ ld.pickup or '—' }} → {{ ld.delivery or '—' }}
+        {% if ld.del_date %}<span class="sub">Delivered {{ ld.del_date }}</span>{% endif %}
+      </td>
+      <td class="num">{{ ld.loaded_mi or '—' }}</td>
+      <td class="num">{{ ld.empty_mi or '—' }}</td>
+      <td class="num">{{ ld.total_mi or '—' }}</td>
+      <td class="num">{{ ld.gross or '' }}</td>
+      {% if params.trip_show_pay_subline | default(true) %}<td class="num">{{ ld.pay or '' }}</td>{% endif %}
+    </tr>
+    {% endfor %}
+    {% if not s.loads %}<tr><td colspan="{% if params.trip_show_pay_subline | default(true) %}7{% else %}6{% endif %}" class="empty">No loads on this settlement.</td></tr>{% endif %}
+    <tr class="tot">
+      <td colspan="2">Totals</td>
+      <td class="num">{{ s.loaded_mi_total or '' }}</td>
+      <td class="num">{{ s.empty_mi_total or '' }}</td>
+      <td class="num">{{ s.total_mi_total or '' }}</td>
+      <td class="num">{{ s.gross_total or '' }}</td>
+      {% if params.trip_show_pay_subline | default(true) %}<td class="num">{{ s.pay_total or '' }}</td>{% endif %}
+    </tr>
+  </tbody>
+</table>
+{% endfor %}
+{% endif %}
+
+</body>
+</html>

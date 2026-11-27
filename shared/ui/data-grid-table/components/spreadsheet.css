@@ -1,0 +1,300 @@
+/* Hide the jSuites/jspreadsheet worksheet tab bar ("Sheet1", …): we render a
+   single read-only sheet, so the tabs are noise. `tabs: false` only disables
+   creation, so the header bar is removed here. */
+.data-grid-spreadsheet .jtabs-headers,
+.data-grid-spreadsheet .jtabs-headers-container,
+.data-grid-spreadsheet .jtabs-controls {
+  display: none !important;
+}
+
+/* Compact rows: jspreadsheet's default cell padding is generous and the portal
+   action buttons (chat/email = size-10 icons, Send) drive the row height. Trim
+   the padding and shrink those buttons — scoped to spreadsheet mode only, so the
+   native grid is untouched — so rows stay dense. */
+.data-grid-spreadsheet td {
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 1.2;
+}
+
+.data-grid-spreadsheet td.jss-react-cell {
+  padding: 0 4px;
+  /* Anchor for absolutely-positioned cell overlays (the update flash). The
+     colour-filled cells below re-declare it; harmless for the rest. */
+  position: relative;
+}
+
+/* Icon action buttons (chat/email): 40px → 24px. */
+.data-grid-spreadsheet td.jss-react-cell button[class*="size-10"] {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Send button and any other action button: keep within the compact row. */
+.data-grid-spreadsheet td.jss-react-cell button {
+  height: 1.5rem;
+  min-height: 0;
+}
+
+.data-grid-spreadsheet td.jss-react-cell svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Column drag affordance: the whole header cell is a grab handle (see
+   `widenColumnDragHandle`), so show a grab cursor across it. jspreadsheet still
+   sets an inline `move`/`col-resize` cursor on its 6px edge strips via mousemove,
+   which wins over this on those edges — so resize stays discoverable. */
+.data-grid-spreadsheet thead td[data-x] {
+  cursor: grab;
+}
+
+.data-grid-spreadsheet thead td[data-x].dragging,
+.data-grid-spreadsheet thead td[data-x]:active {
+  cursor: grabbing;
+}
+
+/* ── Google-Sheets grouping bands ──────────────────────────────────────────
+   `DataGridSpreadsheet` inserts one band line per group when the table passes
+   `spreadsheetGroupByColumnId`, and merges it across the sheet's width. The
+   fill is what makes it read as a band even where the merge is refused. */
+.data-grid-spreadsheet {
+  --sheet-band-bg: #d9ead3;
+  --sheet-band-fg: #274e13;
+  --sheet-highlight-bg: #fef3c7;
+}
+
+.dark .data-grid-spreadsheet {
+  --sheet-band-bg: #23402a;
+  --sheet-band-fg: #d8ecd2;
+  --sheet-highlight-bg: #3f2d0d;
+
+  /* jspreadsheet's own theme variables (jspreadsheet.themes.css, imported in
+     `spreadsheet.tsx`). Their light defaults match the base palette, so only
+     dark mode needs values — mapped onto the app tokens so the sheet follows
+     the design-refresh palette instead of staying a white island. */
+  --border_color: var(--color-line);
+  /* Selection outline — the vendor default is #000, invisible on dark tiles. */
+  --border_color_highlighted: var(--color-primary);
+  --content_background: var(--color-surface);
+  --content_color: var(--color-label);
+  --content_background_highlighted: var(--color-surface-secondary);
+  --content_color_highlighted: var(--color-label);
+  --header_background: var(--color-surface-secondary);
+  --header_color: var(--color-label-secondary);
+  --header_background_highlighted: var(--color-surface-tertiary);
+  --header_color_highlighted: var(--color-label);
+  /* `--cursor` fills the active cell, `--selection` the rest of the range —
+     both must stay washes the cell text survives on. */
+  --cursor: color-mix(in oklab, var(--color-primary) 20%, var(--color-surface));
+  --selection: color-mix(in oklab, var(--color-primary) 12%, transparent);
+  --menu_background: var(--color-surface);
+  --menu_background_highlighted: var(--color-surface-secondary);
+  --menu_color: var(--color-label);
+  --menu_color_highlighted: var(--color-label);
+  --menu_box_shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+/* FRONTEND-123: route-deviation row highlight. No `!important` — a
+   colour-filled cell (status) sets its own inline background every render,
+   which naturally wins over this plain class. */
+.data-grid-spreadsheet td.jss-row-highlight {
+  background: var(--sheet-highlight-bg);
+}
+
+.data-grid-spreadsheet td.jss-group-row {
+  background: var(--sheet-band-bg) !important;
+  color: var(--sheet-band-fg) !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  /* No cell divisions inside a band — the strip reads as one merged row without
+     an actual merge (see `spreadsheet.tsx` on why merges are avoided). */
+  border-left-color: transparent !important;
+  border-right-color: transparent !important;
+}
+
+/* The band's name rides in its first cell and stays put while the sheet scrolls
+   sideways, so the group a row belongs to is readable at any scroll offset. */
+.data-grid-spreadsheet td.jss-group-row[data-x="0"] {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  white-space: nowrap;
+  padding-left: 0.5rem;
+}
+
+/* ── Colour-filled cells ───────────────────────────────────────────────────
+   `meta.spreadsheetCellFill` paints the `<td>` itself in the row's colour (the
+   status column, drawn the way the dispatchers keep it in the sheet). A control
+   marked `data-sheet-fill` then stretches edge to edge over that paint and
+   inherits its text colour, so the cell reads as one solid block. */
+.data-grid-spreadsheet td.jss-react-cell:has([data-sheet-fill]) {
+  padding: 0;
+  /* Anchor for the fill below. */
+  position: relative;
+}
+
+/* The control is not always the cell's direct child — the Live Board status
+   cell wraps its select together with the approval badge. That wrapper is a
+   0-height `position: relative` box, and the `inset: 0` below would resolve
+   against IT, collapsing the trigger to nothing (an unclickable status cell).
+   A cell marks its wrapper `data-sheet-fill-host` so the wrapper stretches
+   over the paint first and the control fills a real box. */
+.data-grid-spreadsheet td.jss-react-cell [data-sheet-fill-host] {
+  position: absolute;
+  inset: 0;
+}
+
+/* Stretched by `inset`, not `height: 100%`: a percentage height inside a table
+   cell has no definite containing block to resolve against, so the colour would
+   only cover the control's own text line instead of the whole cell. */
+.data-grid-spreadsheet td.jss-react-cell [data-sheet-fill] {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  justify-content: center;
+  gap: 0.25rem;
+  border: 0;
+  border-radius: 0;
+  padding: 0 0.375rem;
+  box-shadow: none;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* The approval badge is nudged past the corner in the grid, where the row can
+   spill; the sheet cell clips its overflow, so it is pulled back inside. */
+.data-grid-spreadsheet td.jss-react-cell [data-pending-badge] {
+  top: 1px;
+  right: 1px;
+}
+
+/* The colour is the cell now — the dot beside the label would only repeat it. */
+.data-grid-spreadsheet td.jss-react-cell [data-sheet-fill] [data-status-dot] {
+  display: none;
+}
+
+.data-grid-spreadsheet td.jss-react-cell [data-sheet-fill] svg {
+  color: currentColor;
+  opacity: 0.75;
+}
+
+/* Sheet-like density: many short values, read across rather than down. The
+   text carries the size; the row height is fixed by `defaultRowHeight` and the
+   zeroed vertical padding above, so a larger font never grows the cells. */
+.data-grid-spreadsheet td {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.data-grid-spreadsheet thead td {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ── Wrap text (Table Settings) ─────────────────────────────────────────────
+   jspreadsheet's `wordWrap` option only lifts nowrap on ITS plain text cells;
+   the density rule above (`td { white-space: nowrap; … }`) and the Tailwind
+   `truncate`/`line-clamp-*` inside portal cells keep clipping. With wrap ON
+   the container carries `.jss-word-wrap`, and these overrides let every cell
+   break lines — rows grow, `defaultRowHeight` acts as the minimum. The group
+   band keeps its sticky one-liner. */
+.data-grid-spreadsheet.jss-word-wrap td:not(.jss-group-row) {
+  white-space: pre-wrap;
+  text-overflow: clip;
+}
+.data-grid-spreadsheet.jss-word-wrap td.jss-react-cell .truncate {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+.data-grid-spreadsheet.jss-word-wrap td.jss-react-cell [class*="line-clamp-"] {
+  -webkit-line-clamp: unset;
+}
+
+/* ── Text alignment (Table Settings) ────────────────────────────────────────
+   `defaultColAlign` on the worksheet aligns only jspreadsheet's plain text
+   cells; portal cells lay out their own React content (flex rows, left by
+   default). These rules move that content too, so the control reads as
+   sheet-wide. `text-align` covers inline content; the `justify-content`
+   override reaches the flex roots most cells use. The colour-filled status
+   cell keeps its own centering (`data-sheet-fill`), and the group band stays
+   put. */
+.data-grid-spreadsheet[data-sheet-align="center"] td.jss-react-cell:not(.jss-group-row) {
+  text-align: center;
+}
+.data-grid-spreadsheet[data-sheet-align="right"] td.jss-react-cell:not(.jss-group-row) {
+  text-align: right;
+}
+.data-grid-spreadsheet[data-sheet-align="center"]
+  td.jss-react-cell:not(.jss-group-row):not(:has([data-sheet-fill]))
+  > :is(div, span) {
+  justify-content: center;
+}
+.data-grid-spreadsheet[data-sheet-align="right"]
+  td.jss-react-cell:not(.jss-group-row):not(:has([data-sheet-fill]))
+  > :is(div, span) {
+  justify-content: flex-end;
+}
+
+/* ── UPPERCASE (Table Settings) ─────────────────────────────────────────────
+   One inherited rule covers the whole sheet: jspreadsheet's plain text cells,
+   the React content portalled into `td.jss-react-cell`, and the group-row
+   headers. Presentation only — `text-transform` never touches the underlying
+   value, so the copy handler (`plainTextFromRange`, which reads the table
+   model) still yields the real casing. */
+.data-grid-spreadsheet[data-sheet-uppercase] {
+  text-transform: uppercase;
+}
+
+/* Column headers keep their centering regardless of the data alignment — the
+   way Google Sheets keeps its column letters put. jspreadsheet stamps the
+   worksheet's `defaultColAlign` as an inline style on header cells too, hence
+   the !important. */
+.data-grid-spreadsheet thead td {
+  text-align: center !important;
+}
+
+/* ── Realtime update highlights (Table Settings → Highlight updates) ────────
+   Sheet equivalents of the grid's CellUpdateFlash / RowUpdateStripe, applied
+   imperatively from the data diff in spreadsheet.tsx. Same keyframes as the
+   grid (globals.css) so the two bodies flash identically. The stripe is a
+   vertical bar on the first DATA cell's left edge — right after the row
+   numbers (the number cell itself is sticky; repositioning it would break
+   that). */
+.data-grid-spreadsheet td.jss-cell-update-flash {
+  position: relative;
+}
+/* An overlay above the content (the grid flashes an overlay span the same
+   way) — animating the td's own background would hide under a colour-filled
+   status cell's stretched paint. */
+.data-grid-spreadsheet td.jss-cell-update-flash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  animation: cell-update-flash 1.6s ease-out forwards;
+}
+.data-grid-spreadsheet td.jss-row-update-stripe {
+  position: relative;
+}
+.data-grid-spreadsheet td.jss-row-update-stripe::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: var(--primary);
+  animation: row-update-stripe 15s ease-out forwards;
+  pointer-events: none;
+}

@@ -1,0 +1,30 @@
+/* Deck-only styles (the app's globals.css is replaced on every sync). */
+@import "./globals.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --animate-orbit: orbit calc(var(--duration)*1s) linear infinite;
+  @keyframes orbit {
+  0% {
+    transform: rotate(calc(var(--angle) * 1deg)) translateY(calc(var(--radius) * 1px)) rotate(calc(var(--angle) * -1deg));
+        }
+  100% {
+    transform: rotate(calc(var(--angle) * 1deg + 360deg)) translateY(calc(var(--radius) * 1px)) rotate(calc((var(--angle) * -1deg) - 360deg));
+        }
+    }
+}
+/* A real screen dissolving into its card (bottom and right edges). */
+.deck-dissolve {
+  mask-image:
+    linear-gradient(to bottom, black 70%, transparent 100%),
+    linear-gradient(to right, black 85%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+
+/* Rooler display type (as the brand deck): Geist with its stylistic sets. Deck only — the embedded app keeps its own. */
+.deck-root {
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
