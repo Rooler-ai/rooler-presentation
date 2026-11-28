@@ -37,9 +37,11 @@ for r in "${ROUTES[@]}"; do
   [ -d "$src/_components" ] && rsync -a --delete "$src/_components/" "$dst/_components/"
 done
 
-# Public candidate pages (no tenant): the apply page.
-mkdir -p "$HERE/app/hiring/apply/[companyUuid]"
-cp "$APP/app/hiring/apply/[companyUuid]/"*.tsx "$HERE/app/hiring/apply/[companyUuid]/"
+# Public candidate pages (no tenant): the apply page, the consent forms, the driver application.
+for r in "apply/[companyUuid]" "consents/[token]" "applications/[token]"; do
+  mkdir -p "$HERE/app/hiring/$r"
+  cp "$APP/app/hiring/$r/"*.tsx "$HERE/app/hiring/$r/"
+done
 
 # Stand-ins replace a handful of app files.
 rsync -a "$HERE/overlay/" "$HERE/"

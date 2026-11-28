@@ -111,6 +111,30 @@ const PAGES = {
   // … and the same package signed on the driver's phone (fixups' second list, swapped in for this capture only)
   "esign-signed": ["/esign?company=ff19adbc-6afc-40fc-94bb-334c4f2dbd4d", { clock: "2026-11-26T14:40:00Z", click: '[role=row][data-index="0"]', mock: { "GET /api/v1/esign/packages": "esign-packages-signed.json", "GET /api/v1/esign/packages/stats": "esign-packages-signed-stats.json" } }],
 };
+// Hiring slide, "Consents and the application" beat (scripts/fixups.mjs "hiring-phone"): Marcus Reed's
+// Pipeline tab as his consents (1) and then his application (2) are signed on the phone
+const MARCUS = (n) => ["/hr/candidates/142c67da-fa19-43f8-b150-b3c9cd35ce36", { clock: "2026-11-26T14:55:00Z", mock: {
+  "GET /api/v1/hr/hiring-cases/142c67da-fa19-43f8-b150-b3c9cd35ce36": `hiring-marcus-case-${n}.json`,
+  "GET /api/v1/hr/candidates/142c67da-fa19-43f8-b150-b3c9cd35ce36": "hiring-marcus-candidate.json",
+  "GET /api/v1/hr/hiring-cases/142c67da-fa19-43f8-b150-b3c9cd35ce36/documents": "hiring-marcus-documents.json",
+} }];
+Object.assign(PAGES, { "candidate-marcus-0": MARCUS(0), "candidate-marcus-1": MARCUS(1), "candidate-marcus-2": MARCUS(2) });
+// Accounting slide, Riley beat (scripts/fixups.mjs "Invoice the batch"): BTC-000111, the batch Riley
+// made of the five CH Robinson invoices, first among For Review's batches (failed sends left out) — the list, the batch opened
+// (its Batch loads panel), Send to Posting's dialog, and the batch posted through the integration
+const AR_NEW = { "GET /api/v1/accounting/ar/batches": "ar-batches-new.json", "GET /api/v1/accounting/ar/invoices": "ar-batch-invoices.json", "GET /api/v1/accounting/ar/invoices/query-config": "ar-invoices-query-config.json", "GET /api/v1/accounting/ar/batches/available-loads": "ar-available-after-batch.json" };
+const AR_POSTED = { ...AR_NEW, "GET /api/v1/accounting/ar/batches": "ar-batches-posted.json", "GET /api/v1/accounting/ar/invoices": "ar-batch-invoices-posted.json" };
+const AR_CARD = 'button[aria-pressed]:has-text("BTC-000111")';
+const AR_BOXES = { card: AR_CARD, send: 'button[aria-label="Send to Posting"]', integration: '[role="dialog"] button:has-text("Integration")', badge: `${AR_CARD} >> text=/Pending|Posted/` };
+// "before": the strip without BTC-000111 (and the five invoices still among the completed loads)
+const AR_BEFORE = { "GET /api/v1/accounting/ar/batches": "ar-batches-before.json" };
+Object.assign(PAGES, {
+  "ar-batches-before": ["/accounting/accounts-receivable", { mock: AR_BEFORE, away: true }],
+  "ar-batches": ["/accounting/accounts-receivable", { mock: AR_NEW, away: true, boxes: AR_BOXES }],
+  "ar-batch": ["/accounting/accounts-receivable", { mock: AR_NEW, click: AR_CARD, away: true, boxes: AR_BOXES }],
+  "ar-batch-send": ["/accounting/accounts-receivable", { mock: AR_NEW, click: [AR_CARD, 'button[aria-label="Send to Posting"]'], away: true, boxes: AR_BOXES }],
+  "ar-batch-posted": ["/accounting/accounts-receivable", { mock: AR_POSTED, click: AR_CARD, away: true, boxes: AR_BOXES }],
+});
 const wanted = process.argv.slice(2);
 const b = await chromium.launch();
 for (const [name, [p, opt = {}]] of Object.entries(PAGES)) {
@@ -130,6 +154,8 @@ for (const [name, [p, opt = {}]] of Object.entries(PAGES)) {
     const res = await route.fetch();
     await route.fulfill({ response: res, json: { ...(await res.json()), ...opt.mock } });
   });
+  // fixtures the page asked for and the mock adapter does not have
+  page.on("console", (m) => m.text().includes("[mock] no fixture") && console.log(`  ${name}: ${m.text()}`));
   await page.goto(url, { waitUntil: "load", timeout: 180000 });
   // page-local CSS, e.g. to leave a marker out of a shot the slide animates itself
   if (opt.css) await page.addStyleTag({ content: opt.css });

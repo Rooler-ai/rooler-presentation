@@ -1,0 +1,2719 @@
+{
+ "definition": {
+  "pages": [
+   {
+    "number": 1,
+    "slug": "applicant",
+    "title": "Applicant information",
+    "intro": null,
+    "fields": [
+     {
+      "key": "first",
+      "label": "First name",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "middle",
+      "label": "Middle name",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "last",
+      "label": "Last name",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "dob",
+      "label": "Date of birth",
+      "type": "date",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "ssn",
+      "label": "Social Security number",
+      "type": "ssn",
+      "required": true,
+      "options": [],
+      "hint": "Required for background checks",
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "email",
+      "label": "Email",
+      "type": "email",
+      "required": true,
+      "options": [],
+      "hint": "The address you sign in with",
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": true,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "phone",
+      "label": "Primary phone",
+      "type": "tel",
+      "required": true,
+      "options": [],
+      "hint": "Where Acme Logistics reaches you about this application",
+      "placeholder": "(555) 012-3456",
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "phone2",
+      "label": "Secondary phone",
+      "type": "tel",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "available",
+      "label": "Date available for work",
+      "type": "date",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "contactPref",
+      "label": "Contact preference",
+      "type": "choice",
+      "required": false,
+      "options": [
+       {
+        "value": "text",
+        "label": "Text"
+       },
+       {
+        "value": "call",
+        "label": "Call"
+       },
+       {
+        "value": "email",
+        "label": "Email"
+       }
+      ],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "bestTime",
+      "label": "Best time to contact",
+      "type": "choice",
+      "required": false,
+      "options": [
+       {
+        "value": "morning",
+        "label": "Morning"
+       },
+       {
+        "value": "afternoon",
+        "label": "Afternoon"
+       },
+       {
+        "value": "evening",
+        "label": "Evening"
+       },
+       {
+        "value": "any",
+        "label": "Any time"
+       }
+      ],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "workAuth",
+      "label": "Do you have the legal right to work in the United States?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "emergencyName",
+      "label": "Emergency contact name",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "emergency",
+      "label": "Emergency contact phone or email",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "emergencyRel",
+      "label": "Relationship",
+      "type": "choice",
+      "required": true,
+      "options": [
+       {
+        "value": "spouse_partner",
+        "label": "Spouse or partner"
+       },
+       {
+        "value": "parent",
+        "label": "Parent"
+       },
+       {
+        "value": "sibling",
+        "label": "Sibling"
+       },
+       {
+        "value": "child",
+        "label": "Child"
+       },
+       {
+        "value": "friend",
+        "label": "Friend"
+       },
+       {
+        "value": "other",
+        "label": "Other"
+       }
+      ],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     }
+    ],
+    "skip_rule": null
+   },
+   {
+    "number": 2,
+    "slug": "current_address",
+    "title": "Current address",
+    "intro": null,
+    "fields": [
+     {
+      "key": "street",
+      "label": "Street address",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "city",
+      "label": "City",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "state",
+      "label": "State",
+      "type": "state",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": "TX",
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "zip",
+      "label": "ZIP code",
+      "type": "zip",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "years3",
+      "label": "Have you lived at this address for 3 years or more?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     }
+    ],
+    "skip_rule": null
+   },
+   {
+    "number": 3,
+    "slug": "address_history",
+    "title": "Address history",
+    "intro": "List every address where you lived in the past 3 years.",
+    "fields": [
+     {
+      "key": "g1",
+      "label": "Previous address",
+      "type": "group",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": "addresses",
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "prevStreet",
+      "label": "Street address",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "addresses",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "prevCity",
+      "label": "City",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "addresses",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "prevState",
+      "label": "State",
+      "type": "state",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "addresses",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "prevZip",
+      "label": "ZIP code",
+      "type": "zip",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "addresses",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "prevFrom",
+      "label": "Lived here from",
+      "type": "month",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "addresses",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "prevTo",
+      "label": "Until",
+      "type": "month",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "addresses",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "addAddr",
+      "label": "Add another address",
+      "type": "add",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": "addresses",
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     }
+    ],
+    "skip_rule": {
+     "when": {
+      "key": "years3",
+      "equals": true
+     },
+     "message": "You have lived at your current address for 3 years or more, so there is nothing to add here."
+    }
+   },
+   {
+    "number": 4,
+    "slug": "license",
+    "title": "License",
+    "intro": "Use the details printed on your current license.",
+    "fields": [
+     {
+      "key": "licNumber",
+      "label": "Driver license number",
+      "type": "license_number",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "licState",
+      "label": "Issuing state",
+      "type": "state",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "licExp",
+      "label": "Expiration date",
+      "type": "date",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "licClass",
+      "label": "License class",
+      "type": "choice",
+      "required": true,
+      "options": [
+       {
+        "value": "A",
+        "label": "A"
+       },
+       {
+        "value": "B",
+        "label": "B"
+       },
+       {
+        "value": "C",
+        "label": "C"
+       }
+      ],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "isCdl",
+      "label": "Is this a commercial driver\u2019s license (CDL)?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "isCurrent",
+      "label": "Is this your current license?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "endorsements",
+      "label": "Endorsements",
+      "type": "chips",
+      "required": false,
+      "options": [
+       {
+        "value": "H",
+        "label": "H \u00b7 Hazmat"
+       },
+       {
+        "value": "N",
+        "label": "N \u00b7 Tank"
+       },
+       {
+        "value": "P",
+        "label": "P \u00b7 Passenger"
+       },
+       {
+        "value": "S",
+        "label": "S \u00b7 School bus"
+       },
+       {
+        "value": "T",
+        "label": "T \u00b7 Doubles and triples"
+       },
+       {
+        "value": "X",
+        "label": "X \u00b7 Tank and hazmat"
+       }
+      ],
+      "hint": "Select all that apply",
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "otherState",
+      "label": "Have you held a license in any other state in the past 10 years?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "denied",
+      "label": "Have you ever been denied a license, permit or privilege to drive?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "suspended",
+      "label": "Has a license, permit or privilege to drive ever been suspended or revoked?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "cdlFront",
+      "label": "Upload a photo of the front of your license",
+      "type": "file",
+      "required": false,
+      "options": [],
+      "hint": "PDF, JPG or PNG, up to 10 MB",
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [
+       "application/pdf",
+       "image/jpeg",
+       "image/png"
+      ],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": "cdl_front"
+     },
+     {
+      "key": "cdlBack",
+      "label": "Upload a photo of the back of your license",
+      "type": "file",
+      "required": false,
+      "options": [],
+      "hint": "PDF, JPG or PNG, up to 10 MB",
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [
+       "application/pdf",
+       "image/jpeg",
+       "image/png"
+      ],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": "cdl_back"
+     }
+    ],
+    "skip_rule": null
+   },
+   {
+    "number": 5,
+    "slug": "medical_card",
+    "title": "Medical card",
+    "intro": null,
+    "fields": [
+     {
+      "key": "examiner",
+      "label": "Medical examiner name",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "registry",
+      "label": "National Registry number",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "medExp",
+      "label": "Medical card expiration date",
+      "type": "date",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "medFile",
+      "label": "Upload a photo of your medical card",
+      "type": "file",
+      "required": false,
+      "options": [],
+      "hint": "PDF, JPG or PNG, up to 10 MB",
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [
+       "application/pdf",
+       "image/jpeg",
+       "image/png"
+      ],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": "medical_card"
+     }
+    ],
+    "skip_rule": null
+   },
+   {
+    "number": 6,
+    "slug": "experience",
+    "title": "Driving experience",
+    "intro": "Tell us what you have driven. Leave a field empty if it does not apply.",
+    "fields": [
+     {
+      "key": "expTractor",
+      "label": "Years driving tractor and semi-trailer",
+      "type": "number",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "expMiles",
+      "label": "Approximate total miles",
+      "type": "number",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "expStraight",
+      "label": "Years driving straight truck",
+      "type": "number",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "expDoubles",
+      "label": "Years driving tractor and two trailers",
+      "type": "number",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "trailers",
+      "label": "Trailer types you have pulled",
+      "type": "chips",
+      "required": false,
+      "options": [
+       {
+        "value": "dry_van",
+        "label": "Dry van"
+       },
+       {
+        "value": "reefer",
+        "label": "Reefer"
+       },
+       {
+        "value": "flatbed",
+        "label": "Flatbed"
+       },
+       {
+        "value": "tanker",
+        "label": "Tanker"
+       },
+       {
+        "value": "step_deck",
+        "label": "Step deck"
+       },
+       {
+        "value": "car_hauler",
+        "label": "Car hauler"
+       }
+      ],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     }
+    ],
+    "skip_rule": null
+   },
+   {
+    "number": 7,
+    "slug": "work_history",
+    "title": "Work history",
+    "intro": "List every employer in the past 3 years, and any driving jobs in the 7 years before that. Explain any gap longer than 30 days.",
+    "fields": [
+     {
+      "key": "g2",
+      "label": "Employer",
+      "type": "group",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": "employers",
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "entryType",
+      "label": "Entry type",
+      "type": "choice",
+      "required": false,
+      "options": [
+       {
+        "value": "employer",
+        "label": "Employer"
+       },
+       {
+        "value": "gap",
+        "label": "Gap in employment"
+       }
+      ],
+      "hint": null,
+      "placeholder": null,
+      "group": "employers",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "empName",
+      "label": "Employer name",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "employers",
+      "repeat": null,
+      "show_if": {
+       "key": "entryType",
+       "equals": "employer"
+      },
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "empPhone",
+      "label": "Employer phone",
+      "type": "tel",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "employers",
+      "repeat": null,
+      "show_if": {
+       "key": "entryType",
+       "equals": "employer"
+      },
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "empCity",
+      "label": "City and state",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "employers",
+      "repeat": null,
+      "show_if": {
+       "key": "entryType",
+       "equals": "employer"
+      },
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "empPosition",
+      "label": "Position",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "employers",
+      "repeat": null,
+      "show_if": {
+       "key": "entryType",
+       "equals": "employer"
+      },
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "empFrom",
+      "label": "From",
+      "type": "month",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "employers",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "empTo",
+      "label": "To",
+      "type": "month",
+      "required": false,
+      "options": [],
+      "hint": "Leave empty if you still work here",
+      "placeholder": null,
+      "group": "employers",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "empReason",
+      "label": "Reason for leaving",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "employers",
+      "repeat": null,
+      "show_if": {
+       "key": "entryType",
+       "equals": "employer"
+      },
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "empFmcsr",
+      "label": "Were you subject to the FMCSRs in this job?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "employers",
+      "repeat": null,
+      "show_if": {
+       "key": "entryType",
+       "equals": "employer"
+      },
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "empDot",
+      "label": "Was this job subject to DOT drug and alcohol testing?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "employers",
+      "repeat": null,
+      "show_if": {
+       "key": "entryType",
+       "equals": "employer"
+      },
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "gapExplanation",
+      "label": "What were you doing during this time?",
+      "type": "textarea",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "employers",
+      "repeat": null,
+      "show_if": {
+       "key": "entryType",
+       "equals": "gap"
+      },
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "addEmp",
+      "label": "Add another employer",
+      "type": "add",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": "employers",
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     }
+    ],
+    "skip_rule": null
+   },
+   {
+    "number": 8,
+    "slug": "accidents_violations",
+    "title": "Accidents and violations",
+    "intro": "Count everything from the past 3 years, in any vehicle.",
+    "fields": [
+     {
+      "key": "accidents",
+      "label": "Preventable accidents in the past 3 years",
+      "type": "number",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "violations",
+      "label": "Moving violations in the past 3 years",
+      "type": "number",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "avDetails",
+      "label": "For each one, give the date, the state and what happened",
+      "type": "textarea",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "accidentRows",
+      "label": "Accident",
+      "type": "group",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": "accidentRows",
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "accDate",
+      "label": "Date",
+      "type": "date",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "accidentRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "accCity",
+      "label": "City",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "accidentRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "accState",
+      "label": "State",
+      "type": "state",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "accidentRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "accDescription",
+      "label": "What happened",
+      "type": "textarea",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "accidentRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "accPreventable",
+      "label": "Was it preventable?",
+      "type": "choice",
+      "required": false,
+      "options": [
+       {
+        "value": "preventable",
+        "label": "Preventable"
+       },
+       {
+        "value": "not_preventable",
+        "label": "Not preventable"
+       },
+       {
+        "value": "unknown",
+        "label": "Not sure"
+       }
+      ],
+      "hint": null,
+      "placeholder": null,
+      "group": "accidentRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "accVehicle",
+      "label": "Vehicle",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "accidentRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "accEmployer",
+      "label": "Employer at the time",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "accidentRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "accInjuries",
+      "label": "Injuries",
+      "type": "number",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "accidentRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "accFatalities",
+      "label": "Fatalities",
+      "type": "number",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "accidentRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "accHazmat",
+      "label": "Hazardous material spill",
+      "type": "yesno",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "accidentRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "accTowed",
+      "label": "Vehicle towed",
+      "type": "yesno",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "accidentRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "violationRows",
+      "label": "Moving violation",
+      "type": "group",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": "violationRows",
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "vioDate",
+      "label": "Date",
+      "type": "date",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "violationRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "vioCity",
+      "label": "City",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "violationRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "vioState",
+      "label": "State",
+      "type": "state",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "violationRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "vioDescription",
+      "label": "What happened",
+      "type": "textarea",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "violationRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "vioVehicle",
+      "label": "Vehicle",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "violationRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "vioPenalty",
+      "label": "Penalty",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "violationRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "vioPoints",
+      "label": "License points or suspension",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": "violationRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "vioStatus",
+      "label": "Status",
+      "type": "choice",
+      "required": false,
+      "options": [
+       {
+        "value": "paid",
+        "label": "Paid"
+       },
+       {
+        "value": "pending",
+        "label": "Pending"
+       },
+       {
+        "value": "contested",
+        "label": "Contested"
+       },
+       {
+        "value": "dismissed",
+        "label": "Dismissed"
+       }
+      ],
+      "hint": null,
+      "placeholder": null,
+      "group": "violationRows",
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": true,
+      "staff_only": false,
+      "doc_type": null
+     }
+    ],
+    "skip_rule": null
+   },
+   {
+    "number": 9,
+    "slug": "questions",
+    "title": "Required questions",
+    "intro": "Questions from Acme Logistics.",
+    "fields": [
+     {
+      "key": "position",
+      "label": "Position you are applying for",
+      "type": "choice",
+      "required": true,
+      "options": [
+       {
+        "value": "company",
+        "label": "Company driver"
+       },
+       {
+        "value": "owner_operator",
+        "label": "Owner-operator"
+       },
+       {
+        "value": "lease",
+        "label": "Lease operator"
+       }
+      ],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "referral",
+      "label": "How did you hear about us?",
+      "type": "choice",
+      "required": false,
+      "options": [
+       {
+        "value": "job_board",
+        "label": "Job board"
+       },
+       {
+        "value": "social_media",
+        "label": "Social media"
+       },
+       {
+        "value": "driver_referral",
+        "label": "A driver referred me"
+       },
+       {
+        "value": "other",
+        "label": "Other"
+       }
+      ],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "team",
+      "label": "Are you open to team driving?",
+      "type": "yesno",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     }
+    ],
+    "skip_rule": null
+   },
+   {
+    "number": 10,
+    "slug": "fmcsr",
+    "title": "FMCSR compliance",
+    "intro": null,
+    "fields": [
+     {
+      "key": "disqualified",
+      "label": "Have you ever been disqualified from operating a commercial motor vehicle?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "dotViolations",
+      "label": "Have you had any DOT violations in the past 3 years?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "priorFmcsr",
+      "label": "Have you ever been convicted of violating the FMCSRs?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "dotProgram",
+      "label": "In the past 3 years, did you work in a job subject to DOT drug and alcohol testing?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "failedTest",
+      "label": "Have you ever tested positive on, or refused, a DOT drug or alcohol test?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "preEmp",
+      "label": "In the past 2 years, did you test positive on, or refuse, a DOT pre-employment test for a job you did not get?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     }
+    ],
+    "skip_rule": null
+   },
+   {
+    "number": 11,
+    "slug": "legal",
+    "title": "Legal and background",
+    "intro": null,
+    "fields": [
+     {
+      "key": "felony",
+      "label": "Have you ever been convicted of a felony?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "misdemeanor",
+      "label": "Have you ever been convicted of a misdemeanor?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "reckless",
+      "label": "Have you ever been convicted of reckless driving?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "cmvCrime",
+      "label": "Have you been convicted of a crime while operating a commercial motor vehicle?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "legalDetails",
+      "label": "If you answered yes to any question, explain",
+      "type": "textarea",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     }
+    ],
+    "skip_rule": null
+   },
+   {
+    "number": 12,
+    "slug": "education",
+    "title": "Education",
+    "intro": null,
+    "fields": [
+     {
+      "key": "eduLevel",
+      "label": "Highest level of education",
+      "type": "choice",
+      "required": true,
+      "options": [
+       {
+        "value": "some_high_school",
+        "label": "Some high school"
+       },
+       {
+        "value": "high_school",
+        "label": "High school or GED"
+       },
+       {
+        "value": "some_college",
+        "label": "Some college"
+       },
+       {
+        "value": "associate",
+        "label": "Associate degree"
+       },
+       {
+        "value": "bachelor",
+        "label": "Bachelor\u2019s degree or higher"
+       }
+      ],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "college",
+      "label": "Did you attend a college or other school?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     }
+    ],
+    "skip_rule": null
+   },
+   {
+    "number": 13,
+    "slug": "military",
+    "title": "Military service",
+    "intro": null,
+    "fields": [
+     {
+      "key": "military",
+      "label": "Have you served in the military?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "branch",
+      "label": "Branch",
+      "type": "choice",
+      "required": false,
+      "options": [
+       {
+        "value": "army",
+        "label": "Army"
+       },
+       {
+        "value": "navy",
+        "label": "Navy"
+       },
+       {
+        "value": "air_force",
+        "label": "Air Force"
+       },
+       {
+        "value": "marine_corps",
+        "label": "Marine Corps"
+       },
+       {
+        "value": "coast_guard",
+        "label": "Coast Guard"
+       },
+       {
+        "value": "space_force",
+        "label": "Space Force"
+       },
+       {
+        "value": "national_guard",
+        "label": "National Guard"
+       }
+      ],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": {
+       "key": "military",
+       "equals": true
+      },
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     }
+    ],
+    "skip_rule": null
+   },
+   {
+    "number": 14,
+    "slug": "driving_school",
+    "title": "Driving school",
+    "intro": null,
+    "fields": [
+     {
+      "key": "drivingSchool",
+      "label": "Did you attend a driving school?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "schoolName",
+      "label": "School name",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": {
+       "key": "drivingSchool",
+       "equals": true
+      },
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "gradDate",
+      "label": "Graduation date",
+      "type": "month",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": {
+       "key": "drivingSchool",
+       "equals": true
+      },
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     }
+    ],
+    "skip_rule": null
+   },
+   {
+    "number": 15,
+    "slug": "orientation",
+    "title": "Previous orientation",
+    "intro": null,
+    "fields": [
+     {
+      "key": "orientation",
+      "label": "Have you attended an orientation with Acme Logistics before?",
+      "type": "yesno",
+      "required": true,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     }
+    ],
+    "skip_rule": null
+   },
+   {
+    "number": 16,
+    "slug": "documents",
+    "title": "Supporting documents",
+    "intro": "Upload any documents that support your application. Every document here is optional.",
+    "fields": [
+     {
+      "key": "docType",
+      "label": "Document type",
+      "type": "choice",
+      "required": false,
+      "options": [
+       {
+        "value": "mvr",
+        "label": "MVR"
+       },
+       {
+        "value": "psp_report",
+        "label": "PSP report"
+       },
+       {
+        "value": "clearinghouse_query",
+        "label": "Clearinghouse query"
+       },
+       {
+        "value": "other",
+        "label": "Other"
+       }
+      ],
+      "hint": "Pick a type to tag your upload, then add the file below.",
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     },
+     {
+      "key": "docFile",
+      "label": "Drag and drop a file, or click to browse",
+      "type": "file",
+      "required": false,
+      "options": [],
+      "hint": "PDF, JPG, PNG, DOC or DOCX, up to 10 MB",
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [
+       "application/pdf",
+       "image/jpeg",
+       "image/png",
+       "application/msword",
+       "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": "from:docType"
+     },
+     {
+      "key": "docNone",
+      "label": "No documents uploaded yet.",
+      "type": "note",
+      "required": false,
+      "options": [],
+      "hint": null,
+      "placeholder": null,
+      "group": null,
+      "repeat": null,
+      "show_if": null,
+      "read_only": false,
+      "accept": [],
+      "implied": false,
+      "staff_only": false,
+      "doc_type": null
+     }
+    ],
+    "skip_rule": null
+   }
+  ],
+  "page_count": 16,
+  "certification_version": "2026-10-391.21"
+ },
+ "answers": {
+  "first": "Marcus",
+  "middle": null,
+  "last": "Reed",
+  "dob": "1988-04-12",
+  "email": "m.reed@acme.test",
+  "phone": "+12145550142",
+  "available": "2026-12-01",
+  "contactPref": "text",
+  "bestTime": "morning",
+  "workAuth": true,
+  "emergencyName": "Dana Reed",
+  "emergency": "(214) 555-0187",
+  "emergencyRel": "spouse_partner",
+  "street": "4810 Ross Ave",
+  "city": "Dallas",
+  "state": "TX",
+  "zip": "75204",
+  "years3": true,
+  "licState": "TX",
+  "licExp": "2029-05-13",
+  "licClass": "A",
+  "isCdl": true,
+  "isCurrent": true,
+  "endorsements": [
+   "N",
+   "T"
+  ],
+  "otherState": false,
+  "denied": false,
+  "suspended": false,
+  "examiner": "Dr. Alan Brooks",
+  "registry": null,
+  "medExp": "2027-08-30",
+  "expTractor": 6,
+  "expMiles": 640000,
+  "trailers": [
+   "dry_van",
+   "reefer"
+  ],
+  "employers": [
+   {
+    "entryType": "employer",
+    "empName": "Red River Freight",
+    "empPhone": "+18175550110",
+    "empCity": "Fort Worth, TX",
+    "empPosition": "Company driver",
+    "empFrom": "2022-03",
+    "empTo": "2026-10",
+    "empReason": "Looking for more home time",
+    "empFmcsr": true,
+    "empDot": true
+   },
+   {
+    "entryType": "employer",
+    "empName": "Lone Star Carriers",
+    "empPhone": "+12545550133",
+    "empCity": "Waco, TX",
+    "empPosition": "Company driver",
+    "empFrom": "2016-01",
+    "empTo": "2022-02",
+    "empReason": "Better pay",
+    "empFmcsr": true,
+    "empDot": true
+   }
+  ],
+  "accidents": 0,
+  "violations": 0,
+  "position": "company",
+  "referral": "job_board",
+  "team": false,
+  "disqualified": false,
+  "dotViolations": false,
+  "priorFmcsr": false,
+  "dotProgram": true,
+  "felony": false,
+  "misdemeanor": false,
+  "reckless": false,
+  "cmvCrime": false,
+  "eduLevel": "high_school",
+  "college": false,
+  "military": false,
+  "drivingSchool": false,
+  "orientation": false,
+  "ssn_last4": "4417",
+  "licNumber_last4": "8820"
+ },
+ "restricted_answered": [
+  "failedTest",
+  "preEmp"
+ ],
+ "pages_full": [
+  {
+   "number": 1,
+   "title": "Applicant information",
+   "visited": true,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 2,
+   "title": "Current address",
+   "visited": true,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 3,
+   "title": "Address history",
+   "visited": true,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": true
+  },
+  {
+   "number": 4,
+   "title": "License",
+   "visited": true,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 5,
+   "title": "Medical card",
+   "visited": true,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 6,
+   "title": "Driving experience",
+   "visited": true,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 7,
+   "title": "Work history",
+   "visited": true,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 8,
+   "title": "Accidents and violations",
+   "visited": true,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 9,
+   "title": "Required questions",
+   "visited": true,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 10,
+   "title": "FMCSR compliance",
+   "visited": true,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 11,
+   "title": "Legal and background",
+   "visited": true,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 12,
+   "title": "Education",
+   "visited": true,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 13,
+   "title": "Military service",
+   "visited": true,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 14,
+   "title": "Driving school",
+   "visited": true,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 15,
+   "title": "Previous orientation",
+   "visited": true,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 16,
+   "title": "Supporting documents",
+   "visited": true,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  }
+ ],
+ "completeness_full": {
+  "percent": 100,
+  "pages_left": 0,
+  "pages_complete": 16,
+  "page_count": 16
+ },
+ "pages_profile": [
+  {
+   "number": 1,
+   "title": "Applicant information",
+   "visited": false,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 2,
+   "title": "Current address",
+   "visited": false,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 3,
+   "title": "Address history",
+   "visited": false,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": true
+  },
+  {
+   "number": 4,
+   "title": "License",
+   "visited": false,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 5,
+   "title": "Medical card",
+   "visited": false,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 6,
+   "title": "Driving experience",
+   "visited": false,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 7,
+   "title": "Work history",
+   "visited": false,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 8,
+   "title": "Accidents and violations",
+   "visited": false,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 9,
+   "title": "Required questions",
+   "visited": false,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 10,
+   "title": "FMCSR compliance",
+   "visited": false,
+   "missing_count": 2,
+   "complete": false,
+   "skipped": false
+  },
+  {
+   "number": 11,
+   "title": "Legal and background",
+   "visited": false,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 12,
+   "title": "Education",
+   "visited": false,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 13,
+   "title": "Military service",
+   "visited": false,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 14,
+   "title": "Driving school",
+   "visited": false,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 15,
+   "title": "Previous orientation",
+   "visited": false,
+   "missing_count": 0,
+   "complete": true,
+   "skipped": false
+  },
+  {
+   "number": 16,
+   "title": "Supporting documents",
+   "visited": false,
+   "missing_count": 0,
+   "complete": false,
+   "skipped": false
+  }
+ ],
+ "completeness_profile": {
+  "percent": 88,
+  "pages_left": 2,
+  "pages_complete": 14,
+  "page_count": 16
+ },
+ "share_text": "I authorize Rooler to share my saved profile, including my identity, CDL, employment history and uploaded documents, with Acme Logistics for this job application.",
+ "share_text_version": "2026-10-share",
+ "certification_version": "2026-10-391.21",
+ "certification_text": "This certifies that this application was completed by me, and that all entries on it and information in it are true and complete to the best of my knowledge.",
+ "authorization_text": "I authorize Acme Logistics to verify the information in this application, including my employment history. I understand that false or missing information may be grounds for not hiring me or for ending my employment.",
+ "signature_text": "I agree that checking this box is my electronic signature on this application, dated Nov 26, 2026."
+}

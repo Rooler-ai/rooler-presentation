@@ -548,3 +548,123 @@
 .cm-mail.me{background:#F2F8FE}
 .pz-logos.pz-second{flex:none;margin:-6px 0 14px}
 .pz-head h3{white-space:nowrap}
+.fphone-page{overflow:hidden;background:#fff}
+/* hiring: the card the recruiter drags from Lead to Applicant */
+.hr-drag{position:absolute;inset:0;pointer-events:none;transition-property:transform;transition-timing-function:cubic-bezier(.3,.7,.2,1);transform:translate(0,-6px) rotate(-1.5deg);filter:drop-shadow(0 18px 24px rgba(16,24,40,.22))}
+.hr-drag.go{transform:translate(318px,-6px) rotate(-1.5deg)}
+.hr-drag{transform-origin:170px 420px}
+/* hiring: the driver's phone beside the candidate page (stack px set inline) */
+.hr-sign-phone{position:absolute;z-index:15}
+
+/* handwritten clues (deck/ui/scribble.tsx) */
+.scribble{position:absolute;z-index:40;pointer-events:none;opacity:0}
+.scribble.on{opacity:1}
+.scribble-text{display:block;font-family:var(--font-hand),"Caveat",cursive;font-weight:600;line-height:1;white-space:nowrap;transform:rotate(-4deg);transform-origin:left center;
+  clip-path:inset(0 100% 0 0)}
+.scribble.on .scribble-text{animation:scribble-write .7s steps(18,end) var(--d) forwards}
+.scribble-arrow{position:absolute;overflow:visible;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.scribble-arrow path{stroke-dasharray:1;stroke-dashoffset:1}
+.scribble.on .scribble-arrow path{animation:scribble-draw .6s cubic-bezier(.4,.1,.3,1) calc(var(--d) + .65s) forwards}
+.scribble.on .scribble-arrow .scribble-head{animation-delay:calc(var(--d) + 1.2s);animation-duration:.2s}
+@keyframes scribble-write{to{clip-path:inset(0 0 0 0)}}
+@keyframes scribble-draw{to{stroke-dashoffset:0}}
+
+/* document scan (deck/ui/doc-scan.tsx): a blue line sweeps down, glow trailing, the read part tinted */
+.dscan{position:relative;overflow:hidden;background:#fff}
+.dscan img{display:block;width:100%;height:100%;object-fit:cover}
+.dscan-sweep{position:absolute;left:0;right:0;top:0;height:100%;transform:translateY(-100%);opacity:0;pointer-events:none}
+.dscan.on .dscan-sweep{animation:dscan-sweep var(--dscan-t,1.6s) cubic-bezier(.45,.05,.55,.95) var(--dscan-d,0s) var(--dscan-n,1) both}
+.dscan-tint{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(47,128,237,0) 0%,rgba(47,128,237,.06) 55%,rgba(47,128,237,.2) 100%)}
+.dscan-glow{position:absolute;left:-4%;right:-4%;bottom:-18px;height:84px;background:linear-gradient(to bottom,rgba(47,128,237,0),rgba(47,128,237,.45));filter:blur(14px)}
+.dscan-line{position:absolute;left:0;right:0;bottom:0;height:3px;background:#2F80ED;box-shadow:0 0 10px 2px rgba(47,128,237,.85),0 0 28px 6px rgba(47,128,237,.35)}
+@keyframes dscan-sweep{0%{transform:translateY(-100%);opacity:1}88%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:0}}
+
+/* the Telegram chat set up for a projector (deck/ui/tg-chat.tsx `large`) */
+.tgx .rl-tg-head{padding:58px 16px 12px;gap:12px}
+.tgx .rl-tg-head b{font-size:16px}.tgx .rl-tg-head span{font-size:13px}
+.tgx .rl-group{width:38px;height:38px}
+.tgx .rl-tg-body{gap:10px;padding:14px}
+.tgx .rl-m{padding:10px 13px;border-radius:16px;gap:6px}
+.tgx .rl-m p{font-size:16.5px;line-height:1.38}
+.tgx .rl-m em{font-size:13.5px}
+.tgx .rl-badge{width:20px;height:20px}
+.tgx .rl-done{font-size:15px}.tgx .rl-done svg{width:16px;height:16px}
+.tgx .rl-tg-input{height:40px;font-size:14px;margin:10px 12px 30px}
+.tgx .rl-pod{display:block;width:100%;border-radius:10px;border:1px solid #E5E7EB}
+.tgx .rl-file{display:flex;align-items:center;gap:6px;font-size:13px;color:#2AABEE}
+.tgx .rl-file svg{width:15px;height:15px}
+.tgx .rl-typing{color:#6B7280;font-size:15px;font-style:italic}
+/* accounting, Riley beat: the chat, the POD being read, then AR */
+.at-stage{position:absolute;left:660px;top:120px;width:1164px;height:860px;display:flex;align-items:center;gap:56px}
+.at-card{flex:1;background:#fff;border-radius:20px;padding:24px 26px 26px;box-shadow:0 0 0 1px rgba(18,20,24,.05),0 14px 30px -20px rgba(18,20,24,.3);display:flex;flex-direction:column;gap:18px}
+.at-card-head{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:600;color:var(--text)}
+.at-card-head .rl-badge{width:30px;height:30px;border-radius:8px}
+.at-card-head span{margin-left:auto;font:400 16px var(--mono);color:var(--text-3)}
+.at-card .dscan{border:1px solid #E5E7EB;border-radius:6px}
+.at-checks{display:flex;flex-direction:column;gap:12px;min-height:150px}
+.at-checks div{display:flex;align-items:center;gap:12px;font-size:23px;color:var(--text)}
+.at-checks svg{width:26px;height:26px;color:#16A34A;flex:none}
+
+/* Telegram, its own look (deck/ui/tg-chat.tsx) */
+.rl-screen .tg-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:48px 12px 8px;background:rgba(247,247,247,.96);border-bottom:.5px solid rgba(0,0,0,.18);position:relative;z-index:2}
+.tg-back{display:flex;align-items:center;color:#2481CC;font-size:15px;margin-left:-4px}
+.tg-back svg{width:22px;height:22px;stroke-width:2.4}
+.tg-title{text-align:center;min-width:0}
+.tg-title b{display:block;font-size:14.5px;font-weight:600;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-title span{display:block;font-size:11.5px;color:#8E8E93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-ava{width:36px;height:36px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.12);display:grid;place-items:center}
+.tg-ava img{width:118%;height:auto;max-width:none}
+.tg-wall{background:url(/figma/tg-bg.jpg) center/cover}
+.tg-wall .rl-m{position:relative;box-shadow:0 1px .5px rgba(0,0,0,.13);border-radius:16px}
+.tg-wall .rl-m.in,.tg-wall .rl-m.riley{border-bottom-left-radius:4px}
+.tg-wall .rl-m.out{background:#EFFDDE;border-bottom-right-radius:4px}
+.tg-wall .rl-m time{align-self:flex-end;margin-top:-2px;font-size:10.5px;color:#A0ACB6;line-height:1}
+.tg-wall .rl-m.out time{color:#5DAE57}
+.tg-wall .rl-m.in em{color:#E17076}
+.tg-input{display:flex;align-items:center;gap:10px;padding:7px 12px 28px;background:rgba(247,247,247,.96);border-top:.5px solid rgba(0,0,0,.15)}
+.tg-input span{flex:1;display:flex;align-items:center;justify-content:space-between;height:34px;border-radius:18px;background:#fff;border:.5px solid rgba(0,0,0,.15);padding:0 8px 0 14px;font-size:14px;color:#A0A0A5}
+.tg-input span svg{width:20px;height:20px;color:#8E8E93}
+.tg-i{width:22px;height:22px;color:#8E8E93;flex:none}
+.tgx .tg-head{padding:56px 14px 10px}
+.tgx .tg-title b{font-size:17px}.tgx .tg-title span{font-size:13px}.tgx .tg-ava{width:42px;height:42px}.tgx .tg-back{font-size:17px}
+.tgx .tg-wall .rl-m time{font-size:12px}
+.tgx .tg-input span{height:40px;font-size:16px}
+.tg-ava img{width:92%}
+/* Telegram group rows: avatar on the left, bubble with a tail, the time inline */
+.tg-row{display:flex;align-items:flex-end;gap:7px;max-width:94%}
+.tg-row .rl-m{max-width:none;flex:1;min-width:0}
+.tg-av{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:600;letter-spacing:.02em}
+.tg-av.riley{background:var(--riley,#D9F24A);overflow:hidden}
+.tg-av.riley .rl-badge{width:100%!important;height:100%!important;border-radius:50%}
+.tg-wall .rl-m.in em{color:#E17076}
+.tg-wall .rl-m.riley-msg em{color:#3FA34D}
+.tg-wall .rl-m p time,.tg-wall .rl-m time{float:right;margin:8px 0 -4px 10px;display:inline-flex;align-items:center;gap:2px;font-size:11px;color:#A0ACB6;line-height:1}
+.tg-wall .rl-m.out time{color:#5DAE57}
+.tg-wall .rl-m.out time svg{width:15px;height:15px;stroke-width:2.2}
+.tg-wall .rl-m.out{display:block}
+.tg-wall .rl-m.out p{display:inline}
+/* tails: the bubble's bottom corner flows out, as Telegram draws it */
+.tg-wall .rl-m.tail::before{content:"";position:absolute;left:-6px;bottom:0;width:12px;height:14px;background:#fff;clip-path:path("M12 0 V14 H0 C5 13 9 10 12 0 Z")}
+.tg-wall .rl-m.out::after{content:"";position:absolute;right:-6px;bottom:0;width:12px;height:14px;background:#EFFDDE;clip-path:path("M0 0 V14 H12 C7 13 3 10 0 0 Z")}
+.tgx .tg-av{width:40px;height:40px;font-size:15px}
+.tgx .tg-wall .rl-m time{font-size:12.5px}
+/* the POD read: no card — the page floats on the slide, the checks are pills */
+.at-card{background:none;box-shadow:none;padding:0}
+.at-card .dscan{border:0;border-radius:4px;box-shadow:0 0 0 1px rgba(18,20,24,.06),0 22px 44px -18px rgba(18,20,24,.35)}
+.at-checks{flex-direction:row;flex-wrap:wrap;gap:10px;min-height:96px;align-content:flex-start}
+.at-checks span{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 8px;border-radius:999px;background:#ECFDF3;color:#067647;
+  font-size:18px;font-weight:500;box-shadow:inset 0 0 0 1px #ABEFC6;opacity:0;transform:translateY(6px) scale(.96);transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.at-checks span.on{opacity:1;transform:none}
+.at-checks span svg{width:24px;height:24px;padding:4px;border-radius:50%;background:#17B26A;color:#fff;stroke-width:3;flex:none}
+.tg-at{color:#2481CC;font-weight:500}
+.tg-wall{min-height:0;overflow:hidden}
+/* typing into Telegram's box, then the message lands */
+.tg-input span.typed{color:#000}
+.tg-input span em{font-style:normal;display:inline-flex;align-items:center;white-space:nowrap;overflow:hidden}
+.tg-caret{display:inline-block;width:1.5px;height:1.1em;margin-left:1px;background:#2481CC;animation:tg-blink 1s steps(1) infinite}
+@keyframes tg-blink{50%{opacity:0}}
+.tg-send{width:32px;height:32px;border-radius:50%;background:#2AABEE;color:#fff;display:grid;place-items:center;flex:none}
+.tg-send svg{width:18px;height:18px;stroke-width:2.6}
+.tgx .tg-send{width:38px;height:38px}
+.tg-in{animation:tg-in .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tg-in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}

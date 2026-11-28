@@ -1094,11 +1094,174 @@ console.log(`calendar: ${all.length} dispatchers on one page`);
   console.log(`violations: ${n} unknown units given fleet numbers`);
 }
 
+// BEGIN hiring-phone
+// Hiring slide, "Consents and the application" beat: Marcus Reed signs his consents and his DOT
+// application on the phone while his candidate page (Pipeline tab) updates. Nothing here was
+// recorded — candidate links need real tokens. Mock DATA in the API's own shapes:
+//   - the public consent packet: the backend's default documents and texts
+//     (backend app/hr/hiring/services/consents_texts.py, placeholders filled for Acme Logistics,
+//     one employer release) → scripts/data/hiring-consents.json;
+//   - the driver application: the backend's 16-page form definition, Marcus's answers cleaned by
+//     its own clean_page, and its page states / completeness (applications_form.py)
+//     → scripts/data/hiring-application.json;
+//   - the candidate page: the recorded case (142c67da) re-dressed as Marcus, a new applicant, in
+//     three states (consents waiting · consents signed · application signed), with the backend's
+//     blocker titles and details (services/blockers.py). capture-pages.mjs swaps them per capture.
+// The link token "demo-marcus-reed" is a fixture name only.
+{
+  const DATA = path.resolve(path.dirname(new URL(import.meta.url).pathname), "data");
+  const TOKEN = "demo-marcus-reed";
+  const put = (file, body, key) => {
+    fs.writeFileSync(path.join(MOCK, file), JSON.stringify([{ search: "", status: 200, body }]));
+    if (key && idx[key] !== file) { idx[key] = file; fs.writeFileSync(path.join(MOCK, "index.json"), JSON.stringify(idx, null, 1)); }
+  };
+  // ---- consents
+  const C = JSON.parse(fs.readFileSync(path.join(DATA, "hiring-consents.json"), "utf8"));
+  const packet = (accepted) => {
+    const documents = C.documents.map((d, i) => ({ ...d, read: true, accepted: i < accepted, extra: null }));
+    const req = documents.filter((d) => d.required);
+    return {
+      carrier: { name: "Acme Logistics", logo_url: null, phone: "(214) 555-0100", email: "hiring@acme.test", address: "2200 Commerce St, Dallas, TX 75201" },
+      person: { name: "Marcus Reed", initials: "MR", email: "m.reed@acme.test" },
+      status: accepted ? "partially_accepted" : "opened", expires_at: "2026-12-10T14:10:00Z",
+      progress: { accepted: req.filter((d) => d.accepted).length, required: req.length }, documents,
+      signed_at: null, signature_intent_text: C.signature_intent_text, can_sign: accepted >= documents.length,
+    };
+  };
+  const CK = `/api/v1/public/hiring/consents/${TOKEN}`;
+  put("hiring-consents.json", packet(0), `GET ${CK}`);
+  put("hiring-consents-1.json", packet(1));
+  put("hiring-consents-all.json", packet(C.documents.length));
+  put("hiring-consents-sign.json", { signed_at: "2026-11-26T14:31:05Z", documents: C.documents.length, message: `${C.documents.length} documents signed and sent to Acme Logistics. You can close this page. We will contact you about next steps.` }, `POST ${CK}/sign`);
+  // ---- the application
+  const A = JSON.parse(fs.readFileSync(path.join(DATA, "hiring-application.json"), "utf8"));
+  const AK = `/api/v1/public/hiring/applications/${TOKEN}`;
+  const fresh = A.pages_full.map((p) => ({ ...p, visited: false, missing_count: 0, complete: false }));
+  put("hiring-application-start.json", {
+    carrier_name: "Acme Logistics", signed_in_as: null, existing_unsigned: false, share_authorized: false,
+    share_text: A.share_text, share_text_version: A.share_text_version, signed: false, signed_at: null,
+    completeness: { percent: 0, pages_left: 16, pages_complete: 0, page_count: 16 }, pages: fresh,
+  }, `GET ${AK}`);
+  // the same start page once the share box is ticked (the capture's jump to Review and sign)
+  const startRead = JSON.parse(fs.readFileSync(path.join(MOCK, "hiring-application-start.json"), "utf8"))[0].body;
+  put("hiring-application-start-shared.json", { ...startRead, share_authorized: true, existing_unsigned: true, completeness: A.completeness_full, pages: A.pages_full });
+  put("hiring-application-form.json", A.definition, `GET ${AK}/form`);
+  const draft = (page) => ({ uuid: "5e5a0101-0c1d-4e2a-8b7f-000000000001", version: 1, values: A.answers, restricted_answered: A.restricted_answered, visited: A.pages_full.map((p) => p.number).filter((n) => n < page), current_page: page, completeness: A.completeness_full, pages: A.pages_full });
+  put("hiring-application-draft.json", draft(1), `GET ${AK}/draft`);
+  put("hiring-application-draft-16.json", draft(16));
+  put("hiring-application-saved.json", { saved: true, page: 16, errors: {}, values: A.answers, completeness: A.completeness_full, pages: A.pages_full }, `PATCH ${AK}/draft`);
+  put("hiring-application-review.json", { missing_count: 0, missing: [], problems: [], invalid: [], warnings: [], can_sign: true, certification_version: A.certification_version, certification_text: A.certification_text, authorization_text: A.authorization_text, signature_text: A.signature_text }, `GET ${AK}/review`);
+  put("hiring-application-signed.json", { signed: true, submission_uuid: "5e5a0101-0c1d-4e2a-8b7f-000000000002", version: 1, signed_at: "2026-11-26T14:52:40Z", message: "Application signed and sent to Acme Logistics", next: "A recruiter will contact you about next steps." }, `POST ${AK}/sign`);
+  // ---- the candidate page (Pipeline tab), same case uuid, swapped in per capture
+  const CASE = "/api/v1/hr/hiring-cases/142c67da-fa19-43f8-b150-b3c9cd35ce36";
+  const caseFile = idx[`GET ${CASE}`];
+  if (!caseFile) console.log("hiring phone: candidate case not recorded");
+  else {
+    const rec = JSON.parse(fs.readFileSync(path.join(MOCK, caseFile), "utf8"))[0].body;
+    const blank = (s) => ({ ...s, status: "not_started", previous_status: null, started_at: null, completed_at: null, completed_by: null, completed_manually: false, children: (s.children ?? []).map(blank) });
+    const DONE = { consents: "2026-11-26T14:31:05Z", application: "2026-11-26T14:52:40Z" };
+    const SENT = "2026-11-26T14:10:12Z";
+    const step = (s, n) => {
+      const k = ["consents", "application"].indexOf(s.step_key);
+      if (k < 0) return blank(s);
+      if (k < n) return { ...blank(s), status: "done", started_at: SENT, completed_at: DONE[s.step_key] };
+      return { ...blank(s), status: "waiting", started_at: SENT };
+    };
+    // the backend's blocker definitions (services/blockers.py): code, owner, title, detail, sla, link
+    const B = (code, owner, title, detail, sla, link, since = null) => ({ code, owner, title, detail, link_target: link, since, sla_hours: sla, overdue: false, days_waiting: 0, ref: null });
+    // in the backend's order: the longest waiting first (the two sent links), then the rest
+    const blockers = (n) => [
+      ...(n < 1 ? [B("consents_unsigned", "driver", "Consents have not been signed", "Waiting for the driver to sign.", 72, "step:consents", SENT)] : []),
+      ...(n < 2 ? [B("application_unsigned", "driver", "Application has not been signed", "Waiting for the driver to finish and sign.", 72, "step:application", SENT)] : []),
+      ...(n < 2 ? [
+        B("ssn_missing", "you", "SSN is missing from the application", "Ask the driver to finish the application", 24, "application"),
+        B("dob_missing", "you", "Date of birth is missing", "Required for the PSP report", 24, "application"),
+      ] : []),
+      B("cdl_missing", "driver", "No CDL on file", "Waiting for the driver to upload the front and back", 72, "step:cdl_verification"),
+    ];
+    const marcus = (n) => ({
+      ...rec, case_number: 112, name: "Marcus Reed", entered_name_raw: "Marcus Reed", email: "m.reed@acme.test", phone: "(214) 555-0142",
+      stage: "applicant", position_type: "company_driver", applied_at: "2026-11-26T13:58:00Z", start_date: null,
+      progress: { done: n, total: rec.steps.length }, steps: rec.steps.map((s) => step(s, n)), blockers: blockers(n),
+      duplicates: [], home_zip: "75204", cdl_class: "A", years_driving: "5_plus", contacted_at: "2026-11-26T14:02:00Z",
+      ai_call: rec.ai_call && { ...rec.ai_call, purpose: "new_lead", purpose_label: "New lead", duration_seconds: 184, reached_at: "2026-11-26T14:02:00Z", summary: "Spoke with Marcus. Class A CDL, 6 years, wants company driver. Consents and the application sent to his phone." },
+      tabs: { ...rec.tabs, documents: 0 },
+    });
+    [0, 1, 2].forEach((n) => put(`hiring-marcus-case-${n}.json`, marcus(n)));
+    const candFile = idx["GET /api/v1/hr/candidates/142c67da-fa19-43f8-b150-b3c9cd35ce36"];
+    if (candFile) {
+      const c = JSON.parse(fs.readFileSync(path.join(MOCK, candFile), "utf8"))[0].body;
+      put("hiring-marcus-candidate.json", { ...c, first_name: "Marcus", last_name: "Reed", full_name: "Marcus Reed", email: "m.reed@acme.test", phone: "(214) 555-0142", state: "Texas", location_city: "Dallas", experience_years: "6.0", comments: "CDL A (TX); endorsements N, T; Dry van, reefer", stage: "applicant", stage_entered_at: "2026-11-26T13:58:00Z", created_at: "2026-11-26T13:58:00Z", updated_at: "2026-11-26T14:10:12Z" });
+    }
+    const docFile = idx[`GET ${CASE}/documents`];
+    if (docFile) {
+      const d = JSON.parse(fs.readFileSync(path.join(MOCK, docFile), "utf8"))[0].body;
+      const tiles = d.tiles.map((t) => ({ ...t, status: "missing", sub: "Not uploaded", document: null, history_count: 0 }));
+      put("hiring-marcus-documents.json", { ...d, tiles, on_file: 0, missing: tiles.length, summary: `0 of ${tiles.length} on file · ${tiles.length} missing` });
+    }
+  }
+  console.log(`hiring phone: consents (${C.documents.length} documents), application (16 pages), candidate case in 3 states`);
+}
+// END hiring-phone
+
 // ---------- realtime tokens: the recorded ones are real (short-lived) dev JWTs — never ship them ----------
 {
   for (const f of fs.readdirSync(MOCK).filter((x) => /^GET_realtime_.*token.*\.json$/.test(x))) {
     const vs = JSON.parse(fs.readFileSync(path.join(MOCK, f), "utf8"));
     for (const v of vs) if (v.body && typeof v.body.token === "string") v.body.token = "deck-mock-token";
     fs.writeFileSync(path.join(MOCK, f), JSON.stringify(vs));
+  }
+}
+
+// Accounting slide, Riley beat ("Invoice the batch"): Riley batches the CH Robinson invoices
+// waiting in For Review — the five recorded ones (loads 4561, 4501, 4491, 4424, 4417; INV-009811
+// among them, $13,275.00) — as BTC-000111, the next number after the recorded BTC-000110. The
+// cursor then sends it to posting through the factor's integration. Variant files only, rebuilt
+// from the recorded files on every run; capture-pages.mjs swaps them in for the `ar-batch-*`
+// captures (the base fixtures, and page-ar.png's cards, stay as recorded):
+//   ar-batches-before.json                         the batch list before it (no BTC-000111)
+//   ar-batches-new.json / ar-batches-posted.json   the batch list with BTC-000111 pending / posted
+// All three leave out the dev data's failed sends ("Delivery Failed": BTC-000041, BTC-000018), by request.
+//   ar-batch-invoices.json / -posted.json          its invoice lines (GET /ar/invoices, batch.uuid)
+//   ar-available-after-batch.json                  completed loads without the five
+//   ar-invoices-query-config.json                  the invoice filter config (the available-loads one)
+{
+  const bf = idx["GET /api/v1/accounting/ar/batches"];
+  const lf = idx["GET /api/v1/accounting/ar/batches/available-loads"];
+  const qf = idx["GET /api/v1/accounting/ar/batches/available-loads/query-config"];
+  if (!bf || !lf) console.log("ar batch: not recorded");
+  else {
+    const UUID = "b7c0f111-5a3e-4d2b-9c1a-000000000111";
+    const LOADS = ["4561", "4501", "4491", "4424", "4417"];
+    const read = (f) => JSON.parse(fs.readFileSync(path.join(MOCK, f), "utf8"));
+    const write = (f, v) => fs.writeFileSync(path.join(MOCK, f), JSON.stringify(v));
+    const avail = read(lf);
+    const rows = avail[0].body.items.filter((r) => LOADS.includes(r.load?.load_number) && r.load_broker?.name === "CH Robinson");
+    rows.sort((a, b) => LOADS.indexOf(a.load.load_number) - LOADS.indexOf(b.load.load_number));
+    const total = rows.reduce((n, r) => n + Number(r.invoice_amount), 0).toFixed(2);
+    const batches = read(bf);
+    const tpl = batches.flatMap((v) => v.body.items).find((b) => b.reference_number === "BTC-000110");
+    const batch = (status) => ({
+      ...tpl, uuid: UUID, reference_number: "BTC-000111", status, total_amount: total, load_count: rows.length,
+      due_date: "2026-12-17", posted_at: status === "posted" ? "2026-11-27T15:36:20.000000" : null, paid_at: null,
+      created_at: "2026-11-27T15:34:10.000000", updated_at: status === "posted" ? "2026-11-27T15:36:20.000000" : "2026-11-27T15:34:10.000000",
+      company_factor: { ...tpl.company_factor, is_connected: true }, notes: [],
+      accounting_sync_summary: { synced: 0, failed: 0, total: rows.length },
+    });
+    const kept = (items) => items.filter((b) => b.uuid !== UUID && b.status !== "delivery_failed");
+    const listWith = (status) => batches.map((v) => ({ ...v, body: { ...v.body, items: [...(status ? [batch(status)] : []), ...kept(v.body.items)] } }));
+    write("ar-batches-before.json", listWith(null));
+    write("ar-batches-new.json", listWith("pending"));
+    write("ar-batches-posted.json", listWith("posted"));
+    const lines = (st) => rows.map((r) => ({ ...r, batch: { uuid: UUID, reference_number: "BTC-000111" }, load_invoice_status: st, attached_at: "2026-11-27T15:34:10.000000" }));
+    const page = (items) => [{ search: `?page=1&limit=100&sort=created_at:desc&filters=${encodeURIComponent(JSON.stringify({ "batch.uuid": { $eq: UUID } }))}`, status: 200, body: { items, meta: { total: items.length, page: 1, limit: 100, total_pages: 1, has_next: false, has_prev: false } } }];
+    write("ar-batch-invoices.json", page(lines("pending")));
+    write("ar-batch-invoices-posted.json", page(lines("invoiced")));
+    write("ar-available-after-batch.json", avail.map((v) => {
+      const items = v.body.items.filter((r) => !rows.some((x) => x.uuid === r.uuid));
+      return { ...v, body: { ...v.body, items, meta: v.body.meta && { ...v.body.meta, total: v.body.meta.total - (v.body.items.length - items.length) } } };
+    }));
+    if (qf) write("ar-invoices-query-config.json", read(qf));
+    console.log(`ar batch: BTC-000111 — ${rows.length} CH Robinson invoices, $${total} (pending / posted variants)`);
   }
 }

@@ -14,6 +14,7 @@ import { DISPATCH_PROBLEM } from "./dispatch-problem";
 import { DISPATCH_BLOCKS } from "./dispatch-blocks";
 import { ACCOUNTING } from "./accounting";
 import { DRIVERS } from "./drivers";
+import { RETENTION } from "./retention";
 import { FLEET } from "./fleet";
 import { HIRING } from "./hiring";
 import { Head, img, Marks, S, usedImages } from "./kit";
@@ -212,6 +213,7 @@ export const SLIDES: SlideDef[] = [
   ACCOUNTING,
   ...HIRING,
   ...DRIVERS,
+  ...RETENTION,
   ...SAFETY,
   ...FLEET,
   RILEY,

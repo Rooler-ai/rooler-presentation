@@ -3,13 +3,17 @@
  * Hiring that runs itself — one scene on the dispatch-blocks pattern: one
  * window, steps on the left, loops that play by themselves.
  *   0 every lead in one pipeline (kanban + the apply page on a phone)
- *   1 a new lead's card fills in by itself and moves to Applicant (mock card)
- *   2 click into a candidate; two steps tick to Done (app label "Completed · <date>")
- *   3 the hiring schedule
- *   4 Eligible again: an archived candidate comes back above Lead and is
+ *   1 consents and the application, signed on the phone: the candidate's own pages
+ *     (/hiring/consents, /hiring/applications — scripts/capture-hiring-phone.mjs) beside his
+ *     Pipeline tab, which updates as he signs: the waiting-on rows go, steps 1 and 2 turn Done
+ *     (three captures of the candidate page; all mock data, scripts/fixups.mjs "hiring-phone")
+ *   2 a new lead's card fills in by itself and moves to Applicant (mock card)
+ *   3 click into a candidate; two steps tick to Done (app label "Completed · <date>")
+ *   4 the hiring schedule
+ *   5 Eligible again: an archived candidate comes back above Lead and is
  *     re-engaged (the app's group, labels and buttons; the "because" line is
  *     written by the backend and mocked here)
- *   5 E-sign: the new hire's package, sent today, flips to Completed — every
+ *   6 E-sign: the new hire's package, sent today, flips to Completed — every
  *     document "Driver signed" — as the driver signs on the phone (two
  *     captures of the app's E-sign page; the packages are mock data,
  *     scripts/fixups.mjs "E-sign")
@@ -20,7 +24,7 @@ import type { SlideDef } from "@/deck/engine/types";
 import { DeckCursor, type CursorState } from "@/deck/ui/cursor";
 import { FigmaPhone } from "@/deck/ui/figma-phone";
 import { IconLink03, IconUsers01, IconSearchLg } from "@/shared/ui/icons/untitled-icons";
-import { Browser, Marks, P } from "./kit";
+import { Browser, Marks, P, S } from "./kit";
 
 const KANBAN = P("candidates-kanban");
 const CANDIDATE = P("candidate");
@@ -28,17 +32,46 @@ const SCHEDULE = P("hiring-schedule");
 const APPLY = P("apply");
 const ESIGN = P("esign");
 const ESIGN_SIGNED = P("esign-signed");
+// "Consents and the application": Marcus Reed's Pipeline tab — 0 as sent · 1 consents signed · 2 application signed
+const PIPELINE = [P("candidate-marcus-0"), P("candidate-marcus-1"), P("candidate-marcus-2")];
+// …and his phone, tap by tap (390×776 CSS px pages — short of the screen, so the sticky button clears the rounded bottom, public/screens/phone-*.png)
+const PH = {
+  c0: S("phone-consents-0"), c1: S("phone-consents-1"), c2: S("phone-consents-2"), c3: S("phone-consents-3"), c4: S("phone-consents-4"),
+  a0: S("phone-app-0"), a1: S("phone-app-1"), a2: S("phone-app-2"), a3: S("phone-app-3"), a4: S("phone-app-4"), a5: S("phone-app-5"), a6: S("phone-app-6"),
+};
+type PhoneShot = keyof typeof PH;
+// where each tap lands on the phone page (CSS px, .recorder/boxes-hiring-phone.json)
+const TAP = {
+  tick: { x: 33, y: 627 }, intent: { x: 33, y: 621 }, sign: { x: 230, y: 712 },
+  share: { x: 37, y: 565 }, complete: { x: 230, y: 684 }, appIntent: { x: 37, y: 457 }, appSign: { x: 230, y: 654 },
+};
+// the phone beside the window (stack px) and the page inside its screen (Figma frame geometry, figma-phone.tsx)
+const PHONE = { x: 914, y: 96, w: 330 };
+const PHONE_H = PHONE.w * (920.69 / 451.48);
+const SCR = { x: PHONE.x + (21.69 / 451.48) * PHONE.w, y: PHONE.y + (19.52 / 920.69) * PHONE_H, w: (407.73 / 451.48) * PHONE.w, h: (882.37 / 920.69) * PHONE_H };
+const PAD_TOP = 36; // FigmaPhone padTop (px of the 882-high screen)
+const onPhone = (p: { x: number; y: number }) => ({ x: SCR.x + (p.x * SCR.w) / 390, y: SCR.y + (PAD_TOP / 882.37) * SCR.h + (p.y * SCR.w) / 390 });
+const PHONE_REST = { x: 760, y: 610 }; // stack px: between the window's steps and the phone
+const MARCUS_Z = 1.4; // the camera on "What we are waiting on" and the first steps (page x 0…, y 0…)
 
 const W = 1164;
 const H = 790;
 const K = W / 1600; // page px → window px
 const TRAVEL = 650;
 const SCHED_H = 360; // the schedule capture is empty below this (page px)
+// "The AI calls": the camera on the Lead and Applicant columns and the counters above them (page px)
+const AI_ZOOM = { x: 0, y: 196, w: 820 };
+const AI_Z = 1600 / AI_ZOOM.w;
+const AI_REST = { x: 560, y: 640 };     // the cursor's resting spot, inside the zoomed view
+const GRAB = { x: 230, y: 372 };        // Marcus Reed's card header in Lead
+const DROP = { x: 548, y: 372 };        // the same spot, one column over (Applicant)
+const DRAG_MS = 800;
 const ESIGN_Z = 1.25; // E-sign: the camera on the header, the cards and the first package (page px 0…776), Last activity whole
 const ESIGN_H = Math.round(776 * ESIGN_Z * K);
 
 const STEPS = [
   "Every lead, one pipeline",
+  "Consents and the application — signed on the phone",
   "The AI calls, the driver applies",
   "Checks run by themselves",
   "Orientation and road test, booked",
@@ -176,24 +209,71 @@ const ROW6 = 521;
 // ---------------------------------------------------------------- the scene
 function Scene({ beat }: { beat: number }) {
   const [k, setK] = useState(0); // loop step within the beat
-  const [shot, setShot] = useState<"kanban" | "candidate" | "schedule" | "esign">("kanban");
+  const [shot, setShot] = useState<"kanban" | "candidate" | "schedule" | "esign" | "marcus">("kanban");
+  const [win, setWin] = useState(0); // "Consents and the application": which Pipeline-tab capture
+  const [ph, setPh] = useState<PhoneShot>("c0"); // …and which phone page
   const [signed, setSigned] = useState(false);
   const [cursor, setCursor] = useState<CursorState>("move");
   const [at, setAt] = useState({ x: 1300, y: 900 });
   const [pressed, setPressed] = useState(false);
 
+  const [aiZoom, setAiZoom] = useState(false);
+  const [drag, setDrag] = useState(0); // 0 none · 1 grabbed · 2 carried to Applicant
   useEffect(() => {
     setK(0); setPressed(false); setCursor("move"); setSigned(false);
     const timers: ReturnType<typeof setTimeout>[] = [];
     const ids: ReturnType<typeof setInterval>[] = [];
     const after = (ms: number, f: () => void) => timers.push(setTimeout(f, ms));
 
-    if (beat <= 1) { setShot("kanban"); setAt({ x: 1300, y: 900 }); }
+    if (beat === 0 || beat === 2) { setShot("kanban"); setAt({ x: 1300, y: 900 }); }
+    setAiZoom(false);
     if (beat === 1) {
-      let i = 0;
-      ids.push(setInterval(() => { i = (i + 1) % 4; setK(i); }, 1500));
+      setShot("marcus");
+      // the driver taps through his consents, then his application; the window follows each signature
+      const tap = (t: number, to: { x: number; y: number }, done: () => void) => {
+        after(t, () => { setCursor("move"); setAt(onPhone(to)); });
+        after(t + TRAVEL, () => setCursor("hover"));
+        after(t + TRAVEL + 180, () => setCursor("press"));
+        after(t + TRAVEL + 320, () => { setCursor("hover"); done(); });
+      };
+      const run = () => {
+        setWin(0); setPh("c0"); setCursor("move"); setAt(PHONE_REST);
+        tap(900, TAP.tick, () => setPh("c1"));                                 // document 1 ticked
+        after(2700, () => setPh("c2"));                                       // …every document ticked, down at the signature
+        tap(3000, TAP.intent, () => setPh("c3"));
+        tap(4300, TAP.sign, () => { setPh("c4"); setWin(1); });               // signed → step 1 Done, its row gone
+        after(5500, () => { setCursor("move"); setAt(PHONE_REST); });
+        after(7600, () => setPh("a0"));                                       // the application link
+        tap(7900, TAP.share, () => setPh("a1"));
+        tap(9200, TAP.complete, () => setPh("a2"));                           // page 1, filled in
+        after(10500, () => { setCursor("move"); setAt(PHONE_REST); });
+        after(11300, () => setPh("a3"));
+        after(12800, () => setPh("a4"));                                      // Review and sign
+        tap(13100, TAP.appIntent, () => setPh("a5"));
+        tap(14400, TAP.appSign, () => { setPh("a6"); setWin(2); });           // sent → step 2 Done
+        after(15600, () => { setCursor("move"); setAt(PHONE_REST); });
+      };
+      run();
+      ids.push(setInterval(run, 19500));
     }
     if (beat === 2) {
+      after(1400, () => setAiZoom(true)); // the board in full first, then onto Lead → Applicant
+      // calling → qualified → signed → the recruiter drags the card to Applicant
+      const run = () => {
+        setK(0); setDrag(0); setCursor("move"); setAt(AI_REST);
+        after(1500, () => setK(1));
+        after(3000, () => setK(2));
+        after(3600, () => setAt(GRAB));
+        after(3600 + TRAVEL, () => setCursor("hover"));
+        after(3600 + TRAVEL + 200, () => { setCursor("press"); setDrag(1); });            // grab
+        after(3600 + TRAVEL + 320, () => { setDrag(2); setAt(DROP); });                   // carry
+        after(3600 + TRAVEL + 320 + DRAG_MS, () => { setK(3); setDrag(0); setCursor("hover"); }); // drop
+        after(3600 + TRAVEL + 320 + DRAG_MS + 900, () => { setCursor("move"); setAt(AI_REST); });
+      };
+      run();
+      ids.push(setInterval(run, 8200));
+    }
+    if (beat === 3) {
       setShot("kanban"); setAt({ x: 1300, y: 900 });
       after(60, () => setAt({ x: 1032, y: 362 }));
       after(60 + TRAVEL, () => setCursor("hover"));
@@ -204,23 +284,24 @@ function Scene({ beat }: { beat: number }) {
       const loop = () => { i = (i + 1) % 3; setK(i); };
       after(60 + TRAVEL + 1200, () => { loop(); ids.push(setInterval(loop, 1500)); });
     }
-    if (beat === 3) { setShot("schedule"); setAt({ x: 1090, y: 224 }); setCursor("hover"); } // just past the address, below its line
-    if (beat === 4) {
-      setShot("kanban"); setAt({ x: 640, y: 300 });
-      // 0 nothing · 1 group pops up · 2 re-engaged: a fresh card in Lead
-      const run = () => {
-        setK(0); setPressed(false); setCursor("move"); setAt({ x: 640, y: 300 });
-        after(700, () => setK(1));
-        after(2200, () => setAt(RE_ENGAGE));
-        after(2200 + TRAVEL, () => setCursor("hover"));
-        after(2200 + TRAVEL + 160, () => { setCursor("press"); setPressed(true); });
-        after(2200 + TRAVEL + 300, () => { setCursor("hover"); setPressed(false); setK(2); });
-        after(2200 + TRAVEL + 900, () => { setCursor("move"); setAt({ x: 640, y: 300 }); });
-      };
-      run();
-      ids.push(setInterval(run, 6400));
-    }
+    if (beat === 4) { setShot("schedule"); setAt({ x: 1090, y: 224 }); setCursor("hover"); } // just past the address, below its line
     if (beat === 5) {
+      setShot("kanban"); setAt(AI_REST);
+      after(1400, () => setAiZoom(true)); // the board in full first, then onto the Lead column
+      // 0 nothing · 1 group pops up · 2 re-engaged: a fresh card in Lead
+      const run = (d: number) => {
+        setK(0); setPressed(false); setCursor("move"); setAt(AI_REST);
+        after(d + 700, () => setK(1));
+        after(d + 2200, () => setAt(RE_ENGAGE));
+        after(d + 2200 + TRAVEL, () => setCursor("hover"));
+        after(d + 2200 + TRAVEL + 160, () => { setCursor("press"); setPressed(true); });
+        after(d + 2200 + TRAVEL + 300, () => { setCursor("hover"); setPressed(false); setK(2); });
+        after(d + 2200 + TRAVEL + 900, () => { setCursor("move"); setAt(AI_REST); });
+      };
+      run(1400);
+      ids.push(setInterval(() => run(0), 6400));
+    }
+    if (beat === 6) {
       setShot("esign"); setAt({ x: 1000, y: 700 });
       // the package as sent → the cursor reads along its row → the driver signs on the phone: Completed
       const run = () => {
@@ -240,16 +321,24 @@ function Scene({ beat }: { beat: number }) {
 
   const sched = shot === "schedule";
   const esign = shot === "esign";
+  const marcus = beat === 1 && shot === "marcus";
   const viewH = sched ? Math.round(SCHED_H * K) : esign ? ESIGN_H : H;
-  const src = shot === "candidate" ? CANDIDATE : sched ? SCHEDULE : esign ? ESIGN : KANBAN;
-  const cz = esign ? ESIGN_Z : 1; // the camera's zoom, for the cursor
+  const src = marcus ? PIPELINE[0]! : shot === "candidate" ? CANDIDATE : sched ? SCHEDULE : esign ? ESIGN : KANBAN;
+  const aiCam = (beat === 2 || beat === 5) && aiZoom && shot === "kanban";
+  const cz = esign ? ESIGN_Z : aiCam ? AI_Z : 1; // the camera's zoom, for the cursor
+  const ox = aiCam ? AI_ZOOM.x : 0, oy = aiCam ? AI_ZOOM.y : 0;
 
   let overlay: ReactNode = null;
-  if (beat === 1) {
+  if (beat === 2) {
     const s = MARCUS[k]!;
     overlay = k < 3 ? (
       <>
-        <Pushed x={18} w={300} dy={pushOf(s)}><LeadCard x={19} y={344} name="Marcus Reed" place="Dallas, Texas" s={s} /></Pushed>
+        <Pushed x={18} w={300} dy={pushOf(s)}>{!drag && <LeadCard x={19} y={344} name="Marcus Reed" place="Dallas, Texas" s={s} />}</Pushed>
+        {drag > 0 && (
+          <div className={`hr-drag${drag === 2 ? " go" : ""}`} style={{ transitionDuration: `${DRAG_MS}ms` }}>
+            <LeadCard x={19} y={344} name="Marcus Reed" place="Dallas, Texas" s={s} />
+          </div>
+        )}
         <Num x={284} y={306} w={24} h={24} size={12} chip>8</Num>
         <Num x={24} y={152} w={60} h={42} size={28}>16</Num>
       </>
@@ -261,9 +350,9 @@ function Scene({ beat }: { beat: number }) {
       </>
     );
   }
-  if (beat === 2 && shot === "candidate" && k > 0) overlay = <><StepDone y={ROW5} />{k > 1 && <StepDone y={ROW6} />}</>;
-  if (beat === 4 && k === 1) overlay = <Pushed x={18} w={300} dy={GROUP_H + 8}><EligibleAgain pressed={pressed} /></Pushed>;
-  if (beat === 4 && k === 2) overlay = (
+  if (beat === 3 && shot === "candidate" && k > 0) overlay = <><StepDone y={ROW5} />{k > 1 && <StepDone y={ROW6} />}</>;
+  if (beat === 5 && k === 1) overlay = <Pushed x={18} w={300} dy={GROUP_H + 8}><EligibleAgain pressed={pressed} /></Pushed>;
+  if (beat === 5 && k === 2) overlay = (
     <>
       <Pushed x={18} w={300} dy={205}>
         <LeadCard x={19} y={344} name="Wyatt Brooks" place="Tulsa, Oklahoma" s={{ call: "Calling…", steps: 0, status: "Back in Lead, with fresh steps" }} />
@@ -289,22 +378,33 @@ function Scene({ beat }: { beat: number }) {
             <span className="bk-any-logo hr-ico">{a.icon}</span>{a.label}
           </div>
         ))}
-        {beat === 0 && <div className="hr-phone"><FigmaPhone screen={APPLY} width={240} alt="Apply on the phone" /></div>}
+        {beat === 0 && <div className="hr-phone"><FigmaPhone screen={APPLY} width={240} alt="Apply on the phone" padTop={36} /></div>}
         <div className="bk-win">
           <Browser width={W} height={viewH}>
             <div className="bk-view" style={{ height: viewH }}>
-              <div className="bk-cam" style={esign ? { transform: `scale(${ESIGN_Z})` } : undefined}>
+              <div className="bk-cam" style={esign ? { transform: `scale(${ESIGN_Z})` } : marcus ? { transform: `scale(${MARCUS_Z})` } : aiCam ? { transform: `translate(${-AI_ZOOM.x * K * AI_Z}px, ${-AI_ZOOM.y * K * AI_Z}px) scale(${AI_Z})` } : undefined}>
                 <img src={src} alt="" />
                 {/* the same page with the package signed: an instant swap, as the app's realtime refresh does */}
                 {esign && <img src={ESIGN_SIGNED} alt="" style={{ position: "absolute", left: 0, top: 0, opacity: signed ? 1 : 0 }} />}
+                {/* the Pipeline tab after each signature, swapped in at once (the app's realtime refresh) */}
+                {marcus && PIPELINE.slice(1).map((m, i) => <img key={m} src={m} alt="" style={{ position: "absolute", left: 0, top: 0, opacity: win === i + 1 ? 1 : 0 }} />)}
                 {overlay && <div className="cs-overlay" style={{ transform: `scale(${K})` }}>{overlay}</div>}
               </div>
             </div>
           </Browser>
         </div>
+        {beat === 1 && (
+          <>
+            <div className="hr-sign-phone" style={{ left: PHONE.x, top: PHONE.y }}><FigmaPhone screen={PH[ph]} width={PHONE.w} alt="The driver signs on the phone" padTop={PAD_TOP} /></div>
+            <div className="bk-cursor">
+              {/* the cursor lives in stack px here (the phone is outside the window); bk-cursor sits 46 px down */}
+              <DeckCursor x={at.x} y={at.y - 46} state={cursor} moveMs={TRAVEL} />
+            </div>
+          </>
+        )}
         {beat >= 2 && (
           <div className="bk-cursor">
-            <DeckCursor x={at.x * K * cz} y={at.y * K * cz} state={cursor} moveMs={TRAVEL} />
+            <DeckCursor x={(at.x - ox) * K * cz} y={(at.y - oy) * K * cz} state={cursor} moveMs={drag === 2 ? DRAG_MS : TRAVEL} />
           </div>
         )}
       </div>
@@ -313,9 +413,10 @@ function Scene({ beat }: { beat: number }) {
 }
 
 export const HIRING: SlideDef[] = [{
-  id: "s13-hiring", section: "hiring", title: "Hiring that runs itself", beats: 6,
+  id: "s13-hiring", section: "hiring", title: "Hiring that runs itself", beats: 7,
   notes: [
     "Hiring. Every lead, from every job board and from your own apply link, lands in one pipeline. The driver applies on the phone in about a minute. No app, no login.",
+    "Every consent and the full DOT application, signed on the driver's phone: e-sign consent, the background check disclosure, PSP, MVR, the Clearinghouse limited query, the release from each previous employer, the drug and alcohol policy, then the 16-page application. Each signature lands on the candidate right away; the step turns Done, the reminder goes. No paper, no chasing. (The pages are the app's; the data is a mock.)",
     "Nobody types the lead in. The AI calls the driver within minutes, writes down what they said, and sends the consents and the DOT application to the phone. The card moves forward by itself.",
     "Open any candidate: the checks tick off by themselves, with the AI call's summary and recording right here. Your recruiter only works on what's waiting on them.",
     "Orientation and road test go on one schedule, with the yard, the instructor and the time, and from there the driver goes straight to dispatch.",

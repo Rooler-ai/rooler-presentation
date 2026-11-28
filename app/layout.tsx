@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Caveat, Geist, Geist_Mono } from "next/font/google";
 import "./deck.css";
 
 const fontSans = Geist({
   variable: "--font-sans",
   subsets: ["latin"],
+});
+
+// the handwritten notes on the slides (deck/ui/scribble.tsx)
+const fontHand = Caveat({
+  variable: "--font-hand",
+  subsets: ["latin"],
+  weight: ["500", "600"],
 });
 
 const fontMono = Geist_Mono({
@@ -24,7 +31,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${fontSans.variable} ${fontMono.variable} font-sans antialiased`}>
+      <body className={`${fontSans.variable} ${fontMono.variable} ${fontHand.variable} font-sans antialiased`}>
         {children}
       </body>
     </html>

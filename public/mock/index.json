@@ -253,5 +253,13 @@
  "GET /api/v1/analytics/vehicle-claims-balance": "GET_analytics_vehicle_claims_balance-eygq.json",
  "GET /api/v1/core/notes": "GET_core_notes-9nvr.json",
  "GET /api/v1/trucks/d36fe4bb-7233-451f-8aa7-692939cdb9d3/assignments": "GET_trucks_d36fe4bb_7233_451f_8aa7_692939cdb9d3_assignments-bhxp.json",
- "GET /api/v1/trips/4605d039-28c4-459b-8c47-e034356788f8/dispatch/preview": "GET_trips_dispatch_preview-load8812.json"
+ "GET /api/v1/trips/4605d039-28c4-459b-8c47-e034356788f8/dispatch/preview": "GET_trips_dispatch_preview-load8812.json",
+ "GET /api/v1/public/hiring/consents/demo-marcus-reed": "hiring-consents.json",
+ "POST /api/v1/public/hiring/consents/demo-marcus-reed/sign": "hiring-consents-sign.json",
+ "GET /api/v1/public/hiring/applications/demo-marcus-reed": "hiring-application-start.json",
+ "GET /api/v1/public/hiring/applications/demo-marcus-reed/form": "hiring-application-form.json",
+ "GET /api/v1/public/hiring/applications/demo-marcus-reed/draft": "hiring-application-draft.json",
+ "PATCH /api/v1/public/hiring/applications/demo-marcus-reed/draft": "hiring-application-saved.json",
+ "GET /api/v1/public/hiring/applications/demo-marcus-reed/review": "hiring-application-review.json",
+ "POST /api/v1/public/hiring/applications/demo-marcus-reed/sign": "hiring-application-signed.json"
 }

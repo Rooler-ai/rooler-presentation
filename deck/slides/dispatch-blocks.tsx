@@ -14,6 +14,7 @@ import type { SlideDef } from "@/deck/engine/types";
 import { Fuel, Mail, MessageSquareText } from "lucide-react";
 import { DeckCursor, type CursorState } from "@/deck/ui/cursor";
 import { FigmaPhone } from "@/deck/ui/figma-phone";
+import { Scribble } from "@/deck/ui/scribble";
 import { RiTelegramFill } from "@remixicon/react";
 import { RileyBadge } from "@/shared/ui/icons/riley-logo";
 import { MapVehicleMarker } from "@/shared/ui/vehicle-map-surface/map-vehicle-marker";
@@ -75,6 +76,22 @@ const driveAt = (t: number) => {
   if (t < 0.6) return AT_FUEL;
   return AT_FUEL + ease((t - 0.6) / 0.4) * (1 - AT_FUEL);
 };
+/** The part of the drive already behind the truck at fraction t (for the app's light-blue "driven" trail). */
+// from the pickup pin down to where the drive starts — already behind the truck (traced off the capture)
+const DRIVEN_BEFORE: [number, number][] = [[561, 440], [564.5, 444], [566, 448], [567.3, 454], [568.5, 458], [569.5, 464], [570.3, 470], [571, 476], [572, 484]];
+function driven(t: number): [number, number][] {
+  let left = Math.max(0, Math.min(1, t)) * DRIVE_LEN;
+  const out: [number, number][] = [...DRIVEN_BEFORE];
+  for (let i = 1; i < DRIVE.length; i++) {
+    const [ax, ay] = DRIVE[i - 1]!;
+    const [bx, by] = DRIVE[i]!;
+    const seg = Math.hypot(bx - ax, by - ay);
+    if (left <= seg) { const f = seg ? left / seg : 0; out.push([ax + (bx - ax) * f, ay + (by - ay) * f]); return out; }
+    out.push([bx, by]);
+    left -= seg;
+  }
+  return out;
+}
 /** Where the truck is at fraction t of the drive, and which way it points (degrees from north, screen space). */
 function along(t: number): { x: number; y: number; heading: number } {
   let left = Math.max(0, Math.min(1, t)) * DRIVE_LEN;
@@ -351,6 +368,10 @@ function Scene({ beat }: { beat: number }) {
       // the app's own truck marker riding the blue line; gone once the map pulls out
       children: (
         <>
+        {/* behind the truck the route turns light blue, as the app draws a driven stretch */}
+        <svg width={1600 * K} height={1000 * K} viewBox="0 0 1600 1000" style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none", opacity: road === 0 ? 1 : 0, transition: "opacity .3s" }}>
+          <polyline points={driven(drive).map((p) => p.join(",")).join(" ")} fill="none" stroke="#A8C8EE" strokeWidth={6.5} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
         <div style={{ position: "absolute", left: truck.x * K, top: truck.y * K, transform: `translate(-50%, -50%) scale(${K})`, opacity: road === 0 ? 1 : 0, transition: "opacity .3s" }}>
           <MapVehicleMarker heading={truck.heading} />
         </div>
@@ -387,6 +408,8 @@ function Scene({ beat }: { beat: number }) {
           <div className={beat === 6 ? "on" : ""}>Every alert, on the load</div>
         </div>
       </div>
+      {/* a handwritten clue: the checks nobody had to remember */}
+      {beat === 1 && <Scribble x={860} y={680} text="Checked for you, every time" arrow="curl" arrowAt={{ dx: 360, dy: 54 }} rotate={14} delay={900} />}
       <div className="bk-stack">
         {beat === 0 && ANYWHERE.map((a, i) => (
           <div key={a.key} className="bk-any" style={{ left: a.x, top: a.y, animationDelay: `${-i * 1.3}s` }}>

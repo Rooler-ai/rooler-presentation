@@ -32,6 +32,19 @@ language (canvas, type, tokens, marks, cards) from the Rooler platform deck
 | **Cursor** | an interaction is the point | window + the Figma cursor (Rooler-AI › Animated cursor / Frost): arrow while it travels, hand on arrival, press, then the real next state |
 | **Statement** | intro / close | display type, chips or orbit, no screen |
 
+## Handwritten clues
+A note in handwriting (Caveat, `--font-hand`) with one hand-drawn arrow, the "also done for you" kind from the reference: it calls out what the system did without a highlight box. The text writes on, then the arrow draws itself toward the thing.
+- `<Scribble x y text arrow="curl" arrowAt={{dx, dy}} rotate delay />` from `deck/ui/scribble.tsx` — slide px (1920×1080), placed in empty space next to the target, never over app text.
+- The default arrow is **`curl`**: down from the note, one small loop, off to the target (the approved one — slide 5, "Checked for you, every time": `arrowAt={{ dx: 360, dy: 54 }} rotate={14}`). `swoop` and `nudge` exist for tight spots; `flip` mirrors, `rotate` aims it.
+- Dark ink (`#1F2937`), ~46 px, a few words, one per beat at most; `delay` ≈ 900 ms so it lands after the action.
+- Never the black square pointer or pill badges for this.
+
+## Document scan
+"AI is reading this document": a blue line (`#2F80ED`) sweeps top to bottom over a document image (~1.6 s), a soft blurred glow trailing behind it and a light-blue tint over what's been read, fading upward. CSS only (`.dscan` in `deck/ref/kit.css`).
+- `<DocScan src width height running passes loop duration delay />` from `deck/ui/doc-scan.tsx` — slide px. `running` starts it (flip it on, or remount, to replay); `passes` (default 1) or `loop`.
+- Only on documents (POD, BOL, rate con), never on app screens. The document sits on a white card; the result (checks, a reply) appears once the sweep ends, instantly.
+- Documents are clean renders with masked names (`scripts/render-pod.mjs` → `public/figma/pod-4561.png`). First use: slide 7 (Accounting), the Riley beat.
+
 ## Where things live
 - `deck/slides/kit.tsx` — the slide types (`screen`, `split`, `phone`, `bento`), crops (`views`: region or `strips`, one spotlight `ring` per beat).
 - `deck/slides/<section>.tsx` — one config per script slide, ids `sNN-…` match `docs/script.md`.

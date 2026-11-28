@@ -1,0 +1,119 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- A masked one-page delivery receipt for load 4561 (the AR capture's top row: INV-009811,
+     Liam Morales, CH Robinson, Dallas TX → Houston TX). Rendered by scripts/render-pod.mjs. -->
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#fff}
+  body{width:800px;height:940px;padding:30px 36px;font:12px/1.35 Arial,Helvetica,sans-serif;color:#1a1a1a}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #1a1a1a;padding-bottom:12px}
+  .co b{display:block;font-size:20px;letter-spacing:.02em}
+  .co span{display:block;font-size:11px;color:#444;margin-top:2px}
+  .title{text-align:right}
+  .title b{display:block;font-size:22px;letter-spacing:.06em}
+  .title span{display:block;font-size:11px;color:#444;margin-top:3px}
+  .ids{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #1a1a1a;margin-top:14px}
+  .ids div{padding:6px 8px;border-left:1px solid #1a1a1a}
+  .ids div:first-child{border-left:0}
+  label{display:block;font-size:9px;font-weight:bold;text-transform:uppercase;letter-spacing:.06em;color:#555;margin-bottom:2px}
+  .ids b{font-size:14px}
+  .parties{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+  .box{border:1px solid #1a1a1a;padding:8px 10px;min-height:86px}
+  .box p{font-size:12.5px}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{border:1px solid #1a1a1a;padding:5px 8px;text-align:left;font-size:12px}
+  th{background:#eee;font-size:9.5px;text-transform:uppercase;letter-spacing:.05em}
+  td.r,th.r{text-align:right}
+  .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:12px}
+  .chk{display:flex;gap:16px;font-size:12px;margin-top:3px}
+  .chk i{display:inline-block;width:11px;height:11px;border:1px solid #1a1a1a;margin-right:4px;vertical-align:-1px;position:relative}
+  .chk i.x::after{content:"";position:absolute;left:2px;top:-3px;width:4px;height:9px;border:solid #1a3fa8;border-width:0 2px 2px 0;transform:rotate(40deg)}
+  .sign{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:14px}
+  .sig{position:relative;border:1px solid #1a1a1a;height:92px;padding:6px 10px}
+  .sig svg{position:absolute;left:30px;top:16px}
+  .sig .line{position:absolute;left:10px;right:10px;bottom:20px;border-top:1px solid #888}
+  .sig .under{position:absolute;left:10px;bottom:5px;font-size:9.5px;color:#555}
+  .stamp{position:absolute;right:14px;top:14px;border:2px solid #b03030;color:#b03030;font-weight:bold;font-size:12px;padding:4px 8px;transform:rotate(-8deg);letter-spacing:.08em;opacity:.85}
+  .foot{margin-top:12px;font-size:9.5px;color:#666;display:flex;justify-content:space-between}
+  .notes{margin-top:12px;min-height:0}.notes p{font-size:15px;line-height:1.45}
+  tr.tot td{background:#f7f7f7}
+  .hand{font-family:"Comic Sans MS","Segoe Print",cursive;color:#1a3fa8;font-size:14px}
+</style></head>
+<body>
+  <div class="top">
+    <div class="co"><b>ACME LOGISTICS</b><span>MC 104772 · DOT 3381920</span><span>dispatch@acme-logistics.example</span></div>
+    <div class="title"><b>PROOF OF DELIVERY</b><span>Straight Bill of Lading — Delivery Receipt</span></div>
+  </div>
+
+  <div class="ids">
+    <div><label>Load #</label><b>4561</b></div>
+    <div><label>BOL #</label><b>BOL-RT-009979</b></div>
+    <div><label>Broker / Bill to</label><b>CH Robinson</b></div>
+    <div><label>Pro / Ref</label><b>RT-009979</b></div>
+  </div>
+
+  <div class="parties">
+    <div class="box"><label>Shipper (pickup)</label>
+      <p><b>North Texas Paper Supply</b><br>4100 Irving Blvd, Dock 6<br>Dallas, TX 75247<br>Picked up: Nov 25, 2026 · 08:40</p></div>
+    <div class="box"><label>Consignee (delivery)</label>
+      <p><b>Bayou Distribution Center</b><br>9200 Ley Rd, Door 14<br>Houston, TX 77078<br>Delivered: Nov 27, 2026 · 10:15</p></div>
+  </div>
+
+  <div class="parties" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="box" style="min-height:0"><label>Equipment</label><p>53' Dry Van · Trailer T8007<br>Seal SL 558104 — intact</p></div>
+    <div class="box" style="min-height:0"><label>Appointment</label><p>Nov 27, 2026 · 08:00–15:00<br>Door 14 · Live unload</p></div>
+    <div class="box" style="min-height:0"><label>Timing</label><p>In 08:12 · Docked 08:40<br>Unloaded 10:05 · Out 10:22</p></div>
+  </div>
+
+  <table>
+    <tr><th>Line</th><th>Pieces</th><th>Type</th><th>Description</th><th>NMFC / Class</th><th class="r">Weight (lb)</th></tr>
+    <tr><td>1</td><td>8</td><td>Pallets</td><td>Copy paper, 10-ream cases</td><td>161030 · 55</td><td class="r">14,120</td></tr>
+    <tr><td>2</td><td>6</td><td>Pallets</td><td>Paper towels, 12-roll cases</td><td>149980 · 100</td><td class="r">7,860</td></tr>
+    <tr><td>3</td><td>5</td><td>Pallets</td><td>Corrugated boxes, flat-packed</td><td>29240 · 70</td><td class="r">10,940</td></tr>
+    <tr><td>4</td><td>3</td><td>Pallets</td><td>Tissue, 48-roll cases</td><td>149980 · 100</td><td class="r">5,500</td></tr>
+    <tr class="tot"><td></td><td><b>22</b></td><td>Pallets</td><td><b>Total</b> — non-hazardous, no special handling</td><td></td><td class="r"><b>38,420</b></td></tr>
+  </table>
+
+  <div class="row">
+    <div class="box" style="min-height:0"><label>Carrier / Driver</label><p>Acme Logistics<br>Liam Morales · Truck 214</p></div>
+    <div class="box" style="min-height:0"><label>Pieces received</label><p class="hand">22 of 22</p></div>
+    <div class="box" style="min-height:0"><label>Exceptions (OS&amp;D)</label>
+      <div class="chk"><span><i class="x"></i>None</span><span><i></i>Short</span><span><i></i>Damaged</span></div></div>
+  </div>
+
+  <div class="sign">
+    <div class="sig"><label>Receiver signature</label>
+      <svg width="260" height="60" viewBox="0 0 260 60" fill="none" stroke="#1a3fa8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 44 C 14 10, 26 8, 24 30 C 22 50, 10 52, 18 36 C 26 22, 40 20, 44 34 C 47 44, 52 44, 58 30 C 62 22, 66 24, 66 34 C 66 42, 72 42, 78 32 C 84 22, 90 22, 92 32 C 94 42, 102 40, 108 28 C 114 16, 118 18, 120 30 C 122 40, 130 40, 140 26"/>
+        <path d="M146 30 C 150 18, 160 16, 158 30 C 156 40, 166 40, 176 26 C 182 18, 190 22, 186 32 C 182 42, 196 40, 214 28 C 228 20, 244 22, 254 18"/>
+        <path d="M30 52 C 80 46, 150 48, 210 42"/>
+      </svg>
+      <div class="line"></div><div class="under">Signed by receiver · Nov 27, 2026 10:22</div>
+      <div class="stamp">RECEIVED</div>
+    </div>
+    <div class="sig"><label>Driver signature</label>
+      <svg width="200" height="56" viewBox="0 0 200 56" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="left:24px">
+        <path d="M8 40 C 12 14, 18 10, 18 40 C 22 30, 30 26, 34 36 C 38 44, 44 30, 50 28 C 58 26, 54 40, 62 38 C 72 34, 76 20, 84 24 C 92 28, 86 40, 96 38 C 110 34, 130 26, 160 24"/>
+      </svg>
+      <div class="line"></div><div class="under">Liam Morales · Truck 214</div>
+    </div>
+  </div>
+
+  <div class="box notes"><label>Receiver notes</label>
+    <p class="hand">All 22 pallets counted and checked at the door. Shrink-wrap intact, no damage, no shortage. Seal matched before opening.</p></div>
+
+  <div class="sign" style="grid-template-columns:1fr 1fr">
+    <div class="sig" style="height:78px"><label>Shipper signature</label>
+      <svg width="200" height="46" viewBox="0 0 200 46" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" style="left:24px;top:14px">
+        <path d="M8 34 C 16 8, 26 8, 22 30 C 30 18, 40 16, 44 28 C 50 38, 58 18, 70 20 C 84 22, 80 34, 96 30 C 116 24, 140 22, 176 18"/>
+      </svg>
+      <div class="line"></div><div class="under">North Texas Paper Supply · Nov 25, 2026 08:40</div>
+    </div>
+    <div class="sig" style="height:78px"><label>Counted by</label>
+      <p class="hand" style="margin-top:6px">D. Alvarez · Dock lead</p>
+      <div class="line"></div><div class="under">Bayou Distribution Center · Door 14</div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Received in apparent good order, except as noted. Subject to the terms of the governing bill of lading.</span><span>Page 1 of 1</span></div>
+</body></html>
