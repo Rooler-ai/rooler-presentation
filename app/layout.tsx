@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Caveat, Geist, Geist_Mono } from "next/font/google";
+import { Caveat, Geist, Geist_Mono, Inter } from "next/font/google";
 import "./deck.css";
 
 const fontSans = Geist({
@@ -13,6 +13,9 @@ const fontHand = Caveat({
   subsets: ["latin"],
   weight: ["500", "600"],
 });
+
+// the phone screens' own type (the Figma app screens are set in Inter)
+const fontInter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["400", "500", "600"] });
 
 const fontMono = Geist_Mono({
   variable: "--font-mono",
@@ -31,7 +34,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${fontSans.variable} ${fontMono.variable} ${fontHand.variable} font-sans antialiased`}>
+      <body className={`${fontSans.variable} ${fontMono.variable} ${fontHand.variable} ${fontInter.variable} font-sans antialiased`}>
         {children}
       </body>
     </html>

@@ -16,7 +16,6 @@
 import { useEffect, useState } from "react";
 import type { SlideDef } from "@/deck/engine/types";
 import { DeckCursor, type CursorState } from "@/deck/ui/cursor";
-import { Scribble } from "@/deck/ui/scribble";
 import { Browser, img, Marks } from "./kit";
 
 const W = 1164;
@@ -40,10 +39,12 @@ const RET_TOP: Rect = { x: 0, y: 0, w: 920 }; // the numbers + the first two hig
 const RET_ROW: Rect = { x: 0, y: 250, w: 1240 }; // Drivers at risk, name to next step: Ivan Powell's signs, $8,200, "Start stay interview"
 const START_STAY: Pt = { x: 1186, y: 444 }; // "Start stay interview" — the fingertip at its end, the label readable
 // beat 1 — Analytics
-const ANA_STOPS: { cam: Rect; rest: Pt }[] = [
-  { cam: { x: 0, y: 214, w: 820 }, rest: { x: 700, y: 300 } }, // the AI summary: "You replaced 38% of the fleet…" and What to do 1–4
-  { cam: { x: 620, y: 1810, w: 1040 }, rest: { x: 700, y: 1846 } }, // why they left (by reason) and by recruiting source
-  { cam: { x: 0, y: 2190, w: 1100 }, rest: { x: 510, y: 2846 } }, // hires still here by quarter, turnover by dispatcher
+// zoom on the AI summary, then back out to the whole page, then down through it at full width
+const ANA_STOPS: { cam: Rect; rest: Pt; at: number }[] = [
+  { cam: { x: 0, y: 214, w: 820 }, rest: { x: 700, y: 300 }, at: 2000 }, // the AI summary: "You replaced 38% of the fleet…" and What to do 1–4
+  { cam: { x: 0, y: 0, w: 1690 }, rest: { x: 1300, y: 700 }, at: 5600 }, // back out: the whole top of the page
+  { cam: { x: 0, y: 900, w: 1690 }, rest: { x: 1300, y: 1500 }, at: 8000 }, // the middle: why they left, by reason and by source
+  { cam: { x: 0, y: 1690, w: 1690 }, rest: { x: 1300, y: 2400 }, at: 10600 }, // the bottom: hires still here, turnover by dispatcher
 ];
 const ANA_STEP = 3200; // each stop holds ~2.5 s after the camera lands
 // beat 2 — Termination
@@ -93,8 +94,8 @@ function Scene({ beat }: { beat: number }) {
     } else if (beat === 1) {
       setShot("ana"); setAt({ x: 1200, y: 700 });
       // the tab in full, then the camera walks the page: the summary, the breakdowns, the tables
-      ANA_STOPS.forEach((s, i) => {
-        const t = 2000 + i * ANA_STEP;
+      ANA_STOPS.forEach((s) => {
+        const t = s.at;
         after(t, () => setCam(s.cam));
         after(t + 500, () => { setCursor("move"); setAt(s.rest); });
       });
@@ -127,7 +128,7 @@ function Scene({ beat }: { beat: number }) {
       <div className="score-window">
         <Browser width={W} height={H}>
           <div className="bk-view">
-            <div className="bk-cam" style={{ transform: camStyle, ...(snap ? { transition: "none" } : {}) }}>
+            <div className="bk-cam" style={{ transform: camStyle, ...(snap ? { transition: "none" } : beat === 1 ? { transition: "transform 1.6s cubic-bezier(.45,0,.2,1)" } : {}) }}>
               {(Object.keys(SHOT) as Shot[]).map((k) => (
                 <img key={k} src={SHOT[k]} alt="" style={{ position: "absolute", left: 0, top: 0, width: W, maxWidth: "none", opacity: k === shot ? 1 : 0 }} />
               ))}
@@ -138,8 +139,6 @@ function Scene({ beat }: { beat: number }) {
           </div>
         </Browser>
       </div>
-      {/* the warning signs come from the company's own chats */}
-      {beat === 0 && <Scribble x={720} y={960} text="Read from your own chats" arrow="curl" arrowAt={{ dx: 393, dy: -71 }} rotate={-45} delay={900} show={clue} />}
     </section>
   );
 }

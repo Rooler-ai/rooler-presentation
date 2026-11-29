@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="512" height="370" viewBox="0 0 512 370" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Connectors">
+<path id="Line TL" d="M156 124H184L213.57 153.57" stroke="#BCD7F1"/>
+<path id="Line TR" d="M356 124H328L298.43 153.57" stroke="#BCD7F1"/>
+<path id="Line BL" d="M156 268H184L213.57 238.43" stroke="#BCD7F1"/>
+<path id="Line BR" d="M356 268H328L298.43 238.43" stroke="#BCD7F1"/>
+<path id="Stub top" opacity="0.6" d="M256 136V96" stroke="#BCD7F1"/>
+<path id="Stub bottom" opacity="0.6" d="M256 256V296" stroke="#BCD7F1"/>
+<path id="Stub left" opacity="0.6" d="M196 196H150" stroke="#BCD7F1"/>
+<path id="Stub right" opacity="0.6" d="M316 196H362" stroke="#BCD7F1"/>
+</g>
+</svg>

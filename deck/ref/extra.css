@@ -76,3 +76,20 @@ body.print .cmp-tick{opacity:1}
 .cmp-foot{margin-top:auto;padding-bottom:4px;display:flex;align-items:flex-end;justify-content:space-between;gap:48px}
 .cmp-line{font-size:34px;font-weight:500;letter-spacing:-.03em;color:var(--text)}
 .cmp-note{font-size:14px;color:var(--text-2);max-width:640px;text-align:right;line-height:1.4}
+/* the close: one page — the headline, and the tools orbiting a Rooler QR code */
+.close-qr{position:absolute;left:var(--m);right:var(--m);top:60px;bottom:60px;display:grid;grid-template-columns:1fr 960px;gap:20px;align-items:center}
+.close-qr-text{display:flex;flex-direction:column;gap:26px}
+.close-qr-mark{width:64px}
+.close-qr-text .display{font-size:104px;line-height:.98;letter-spacing:-.045em;max-width:720px}
+.close-qr-text p{font-size:26px;color:var(--text-2)}
+.close-qr .orbit{position:relative;height:960px;display:flex;align-items:center;justify-content:center}
+.qr-hub{position:absolute;z-index:3;padding:26px;border-radius:36px;background:#fff;box-shadow:0 0 0 1px rgba(18,20,24,.05),0 36px 70px -30px rgba(18,20,24,.45)}
+.qr-hub svg{display:block}
+.qr-hub{padding:18px;border-radius:26px}
+/* the close's orbit: the tools as icons */
+.tool-ico{display:grid;place-items:center;width:100%;height:100%;border-radius:22px;background:#fff;border:1px solid var(--line);color:#374151;box-shadow:0 12px 30px -18px rgba(18,20,24,.35)}
+.tool-ico svg{width:44%;height:44%;stroke-width:1.75}
+.tool-logo{display:grid;place-items:center;width:100%;height:100%;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:0 12px 30px -18px rgba(18,20,24,.35)}
+.tool-logo img{width:48%;height:48%;object-fit:contain}
+.tool-logo.wide img{width:72%;height:40%}
+.tool-logo.wide img{width:84%;height:50%}

@@ -1,6 +1,6 @@
 "use client";
 /**
- * Riley · AI — run the company from anywhere. One slide, three beats:
+ * Riley · AI — run the company from anywhere. One slide, four beats:
  * 0 · Riley in Telegram and in the web app, side by side, with the app's "hanging icons"
  *     MCP card small above them (deck/ui/hanging-ai.tsx): any chatbot works too.
  * 1 · the owner app's numbers, one phone tapping through itself: Home (net profit,
@@ -12,15 +12,17 @@
  *     types in, Send, Riley thinks, the seven tasks tick off one by one, the approval card
  *     slides in, Accept, the summary. Look and text from the "Riley · … (deck)" frames
  *     (7879:96362…, public/figma/riley-*.png).
+ * 3 · or just talk to Riley: the cursor taps the glowing orb in the tab bar, voice mode opens,
+ *     the spoken question comes in word by word, "Speaking…", Riley's reply line by line.
+ *     Figma 8056:18604 / 8056:19107 as "(deck)" copies → public/figma/voice-*.png.
  * Owner screens are screens only; the deck's phone frame goes around them.
  */
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { SlideDef } from "@/deck/engine/types";
 import { DeckCursor, type CursorState } from "@/deck/ui/cursor";
-import { FigmaPhone } from "@/deck/ui/figma-phone";
+import { FigmaPhone, PHONE_FRAME } from "@/deck/ui/figma-phone";
 import { HangingAI } from "@/deck/ui/hanging-ai";
 import { RC_STATUS, RileyChat, type RileyChatState } from "@/deck/ui/riley-chat";
-import { Scribble } from "@/deck/ui/scribble";
 import { TgChat } from "@/deck/ui/tg-chat";
 import { CheckCheck } from "lucide-react";
 import { RileyBadge } from "@/shared/ui/icons/riley-logo";
@@ -160,6 +162,10 @@ function Anywhere() {
       </div>
       {/* any chatbot: the app's MCP card drops in from the top edge, in front of the scene */}
       {t >= T.drop && <HangingAI scale={HAI_K} drop={110} className="ai-hang ai-drop" style={{ left: 1232 - (407 * HAI_K) / 2 }} />}
+      {/* MCP means nothing to most carriers: say it in words under the icons */}
+      {t >= T.drop && (
+        <div className="ai-anywhere">Use Rooler on the web, in Telegram — <br />or connect it to any chatbot you like.</div>
+      )}
     </div>
   );
 }
@@ -267,13 +273,124 @@ function AskRiley() {
   return (
     <>
       <Phone cam={p.cam} cursor={{ on: p.cursorOn, at: p.at, state: p.cursor }}><RileyChat width={PW} s={s} /></Phone>
-      <Scribble show={asked} x={1390} y={600} size={36} text="It asks before it changes anything" arrow="curl" flip arrowAt={{ dx: -60, dy: 70 }} delay={200} />
     </>
   );
 }
 
+// ------------------------------------------------------------------ beat 3: or just talk to Riley (voice mode)
+// Figma StyleFrames V3: the tab bar with the Riley orb 8056:18604 and voice mode 8056:19107, as the
+// copies "Chats (deck)" 8160:98662 and "Voice · base / listening / speaking (deck)" 8159:98611…
+// → public/figma/voice-*.png. The screens are exported bare (the deck's frame goes around them); the
+// voice texts are live HTML on top of "Voice · base" so the question can come in word by word.
+const VOICE = { chats: img("/figma/voice-chats.png"), base: img("/figma/voice-base.png") }; // "Chats (deck)" has its orb layer hidden
+img("/figma/voice-listening.png"); img("/figma/voice-speaking.png"); // the states, for reference
+const BOX = { w: (PW * 407.73) / 451.48, h: (PH * 882.37) / 920.69 }; // the screen opening, px
+/** A screen of its own size, scaled to cover the opening (centred), like object-fit: cover. */
+const cover = (w: number, h: number) => {
+  const s = Math.max(BOX.w / w, BOX.h / h);
+  return { s, dx: (BOX.w - w * s) / 2, dy: (BOX.h - h * s) / 2 };
+};
+const CH = { w: 1155.74, h: 2477.88 }; // "Chats" (pt × 3)
+const VC = { w: 422.41, h: 898.72 }; // "Screen 04 · layers"
+const CHC = cover(CH.w, CH.h);
+const VCC = cover(VC.w, VC.h);
+const ORB = { x: 471.18, y: 2177.26, d: 213.37 }; // the Riley button with its ring, in "Chats" — live HTML, Rooler's own (not the Figma orb)
+/** a point of a cover-fitted screen → the 390-pt screen space the cursor and camera use */
+const pt = (c: { s: number; dx: number; dy: number }, x: number, y: number): Pt => ({ x: (c.dx + x * c.s) / K, y: (c.dy + y * c.s) / K });
+const ORB_PT = pt(CHC, ORB.x + ORB.d / 2, ORB.y + ORB.d / 2);
+const CAM_ORB: Cam = { at: pt(CHC, ORB.x + ORB.d / 2, ORB.y + ORB.d / 2 - 120), z: 1.35 };
+const CAM_TALK: Cam = { at: pt(VCC, VC.w / 2, 390), z: 1.3 };
+// the question is written out as it's heard; Riley answers straight away, the same numbers as the owner app's Home
+const ASK = "Bring me the report on my companies.";
+const ANSWER = [
+  "Net profit is $374,495 so far this month, on $1,247,548 gross.",
+  "But you should know: 2 drivers are showing signs of leaving — Ivan Powell asked about final pay, and David Coleman’s home time keeps slipping.",
+  "And coach 3 drivers on speeding — it’s pulling your safety score down.",
+];
+const ANSWER_LEN = ANSWER.join("").length;
+const V = { tap: 900, ask: 2300, askMs: 38, speak: 4300, answer: 4700, ansMs: 24, end: 0 };
+const V_DONE = V.answer + ANSWER_LEN * V.ansMs;
+const V_BACK = V_DONE + 3400;
+V.end = V_BACK + 1600;
+
+type VoiceState = { screen: "chats" | "voice"; asked: number; status: "" | "Listening…" | "Speaking…"; said: number; pressed: boolean };
+const V0: VoiceState = { screen: "chats", asked: 0, status: "", said: 0, pressed: false };
+
+function TalkToRiley() {
+  const p = usePhone("chats");
+  const [s, setS] = useState<VoiceState>(V0);
+  useEffect(() => {
+    const timers: Timers = [];
+    const { later, tap } = p.make(timers);
+    const up = (patch: Partial<VoiceState>) => setS((o) => ({ ...o, ...patch }));
+    const run = () => {
+      setS(V0); p.setCursorOn(false); p.setCam(null);
+      p.setAt(onStage({ x: 330, y: 640 }, null));
+      later(300, () => p.setCam(CAM_ORB));
+      tap(V.tap, ORB_PT, CAM_ORB, () => {
+        up({ screen: "voice", status: "Listening…" });
+        later(250, () => { p.setCursorOn(false); p.setCam(null); });
+      });
+      later(V.tap + TRAVEL + 180, () => up({ pressed: true }));
+      for (let i = 1; i <= ASK.length; i++) later(V.ask + i * V.askMs, () => up({ asked: i }));
+      later(V.speak, () => { up({ status: "Speaking…" }); p.setCam(CAM_TALK); });
+      for (let i = 1; i <= ANSWER_LEN; i += 2) later(V.answer + i * V.ansMs, () => up({ said: Math.min(ANSWER_LEN, i + 1) }));
+      later(V_BACK, () => p.setCam(null));
+      later(V.end, run);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const voice = s.screen === "voice";
+  const c = voice ? VCC : CHC;
+  const sz = voice ? VC : CH;
+  return (
+    <Phone cam={p.cam} cursor={{ on: p.cursorOn, at: p.at, state: p.cursor }}>
+      <div className="vr-phone" style={{ width: PW, height: PH }}>
+        <img className="rc-frame" src={PHONE_FRAME} alt="" />
+        <div className="vr-screen" style={{ left: OX, top: OY, width: BOX.w, height: BOX.h }}>
+          <div className="vr-pt" style={{ left: c.dx, top: c.dy, width: sz.w, height: sz.h, transform: `scale(${c.s})` }}>
+            {!voice ? (
+              <>
+                <img className="vr-img" src={VOICE.chats} alt="Owner app — Chats, with the Riley orb" />
+                <div className={`vr-orb${s.pressed ? " press" : ""}`} style={{ left: ORB.x, top: ORB.y, width: ORB.d, height: ORB.d }}>
+                  <i className="vr-orb-ring" />
+                  <span className="vr-orb-btn"><i className="vr-blob a" /><i className="vr-blob b" /><i className="vr-blob c" /><i className="vr-sheen" /></span>
+                </div>
+              </>
+            ) : (
+              <>
+                <img className="vr-img" src={VOICE.base} alt="Riley voice mode" />
+                <i className={`vr-glow${s.status === "Speaking…" ? " speak" : ""}`} />
+                {s.asked > 0 && (
+                  <div className="vr-ask">
+                    {ASK.slice(0, s.asked)}
+                  </div>
+                )}
+                <div className="vr-answer">
+                  {(() => {
+                    // written out sentence after sentence; the earlier ones fade away as the next comes in
+                    let left = s.said; let cur = 0;
+                    const shown = ANSWER.map((l, i) => { const t = l.slice(0, Math.max(0, left)); if (left > 0) cur = i; left -= l.length; return t; });
+                    return ANSWER.map((_, i) => shown[i] ? (
+                      <span key={i} className={i === cur ? "now" : i === cur - 1 ? "past" : "gone"}>{shown[i]}</span>
+                    ) : null);
+                  })()}
+                </div>
+                {s.status && <div key={s.status} className="vr-status">{s.status}</div>}
+              </>
+            )}
+          </div>
+        </div>
+        <i className="fphone-island vr-island" style={{ left: (PW * 162) / 451.48, top: (PH * 31) / 920.69, width: (PW * 128) / 451.48, height: (PH * 37) / 920.69 }} />
+      </div>
+    </Phone>
+  );
+}
+
 // ------------------------------------------------------------------ the slide
-const STEPS = ["Run your operations from anywhere", "Business intelligence in your pocket", "Ask Riley, and it gets done"];
+const STEPS = ["Run your operations from anywhere", "Business intelligence in your pocket", "Ask Riley, and it gets done", "Or just talk to Riley"];
 
 export const AI: SlideDef = {
   id: "ai", section: "ai", title: "Your whole TMS, one ask away", beats: STEPS.length,
@@ -281,6 +398,7 @@ export const AI: SlideDef = {
     "Run your operations from anywhere: ask Riley in your Telegram group or in the web app — and since Rooler speaks MCP, from ChatGPT, Claude or Gemini too.",
     "And the owner app puts your whole business in your pocket: net profit, every expense down to the cent per mile, and your safety record against the national average.",
     "Or just ask Riley in plain words: it plans the work, ticks it off, asks for your OK before it changes anything — and it's done.",
+    "And when you're behind the wheel or on the shop floor, don't even type: tap Riley and talk. Ask for an overview of your companies and Riley answers out loud, from your live data — like having your dispatcher, your accountant and your safety manager on speed dial.",
   ],
   render: ({ beat }) => (
     <section className="slide on">
@@ -295,6 +413,7 @@ export const AI: SlideDef = {
       {beat === 0 && <Anywhere />}
       {beat === 1 && <Numbers />}
       {beat === 2 && <AskRiley />}
+      {beat === 3 && <TalkToRiley />}
     </section>
   ),
 };

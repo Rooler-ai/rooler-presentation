@@ -12,6 +12,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SlideDef } from "@/deck/engine/types";
 import { Fuel, Mail, MessageSquareText } from "lucide-react";
+import { TgChat } from "@/deck/ui/tg-chat";
 import { DeckCursor, type CursorState } from "@/deck/ui/cursor";
 import { FigmaPhone } from "@/deck/ui/figma-phone";
 import { Scribble } from "@/deck/ui/scribble";
@@ -130,12 +131,12 @@ const BTN = { x: 1104, y: 542, w: 120, h: 36 };
 /** The load page in the window: captures stacked and cross-faded, a camera, a press mark, and overlays in page px. */
 type Live = { layers: { src: string; on: boolean }[]; cam?: typeof MAP | null; press?: { x: number; y: number; w: number; h: number } | null; slowCam?: boolean; children?: ReactNode };
 
-function Window({ shot, zoomed, depth, pressed, routing, route = 0, live }: { shot: Shot; zoomed: boolean; depth: number; pressed?: boolean; routing?: boolean; route?: number; live?: Live }) {
+function Window({ shot, zoomed, depth, pressed, routing, route = 0, live, away }: { shot: Shot; zoomed: boolean; depth: number; pressed?: boolean; routing?: boolean; route?: number; live?: Live; away?: boolean }) {
   const z = 1600 / ZOOM.w;
   const cam = zoomed ? `translate(${-ZOOM.x * K * z}px, ${-ZOOM.y * K * z}px) scale(${z})` : "none";
   const liveCam = live?.cam ? `translate(${-live.cam.x * K * live.cam.z}px, ${-live.cam.y * K * live.cam.z}px) scale(${live.cam.z})` : "none";
   return (
-    <div className="bk-win" style={{ transform: `translate(${-depth * 46}px, ${-depth * 40}px) scale(${1 - depth * 0.05})`, zIndex: 10 - depth, opacity: depth > 2 ? 0 : 1 }}>
+    <div className="bk-win" style={{ transform: away ? "translateY(24px) scale(.96)" : `translate(${-depth * 46}px, ${-depth * 40}px) scale(${1 - depth * 0.05})`, zIndex: 10 - depth, opacity: away || depth > 2 ? 0 : 1, filter: away ? "blur(8px)" : "none", transition: "opacity 1.3s ease .35s, transform 1.6s cubic-bezier(.22,1,.36,1) .35s, filter 1.3s ease .35s" }}>
       {/* the window is as tall as the screen it shows: the routing screen, the load page (1000 page px), the create form */}
       <Browser width={W} height={routing ? Math.round(920 * RZ) : live ? LIVE_H : H}>
         <div className="bk-view" style={routing ? { height: Math.round(920 * RZ) } : live ? { height: LIVE_H } : undefined}>
@@ -149,7 +150,7 @@ function Window({ shot, zoomed, depth, pressed, routing, route = 0, live }: { sh
           ) : live ? (
             <div key="live" className="bk-cam" style={{ transform: liveCam, transitionDuration: live.slowCam ? "1.1s" : undefined }}>
               {live.layers.map((l, i) => (
-                <img key={l.src} src={l.src} alt="" style={i ? { position: "absolute", left: 0, top: 0, opacity: l.on ? 1 : 0, transition: "opacity .5s" } : undefined} />
+                <img key={l.src} src={l.src} alt="" style={i ? { position: "absolute", left: 0, top: 0, opacity: l.on ? 1 : 0, transition: `opacity ${live.slowCam ? ".9s" : ".5s"}` } : undefined} />
               ))}
               {live.children}
               {live.press && <span className={`bk-press${pressed ? " on" : ""}`} style={{ left: (live.press.x - live.press.w / 2) * K, top: (live.press.y - live.press.h / 2) * K, width: live.press.w * K, height: live.press.h * K }} />}
@@ -304,49 +305,59 @@ function Scene({ beat }: { beat: number }) {
   }, [beat]);
 
   // beat 5: the truck drives the fuel detour — on to QuikTrip, a stop at the pump, back onto the route —
-  // as the only motion on screen; then the cursor returns, the map pulls out to the whole route and in
-  // on the low clearance ahead; the driver's navigator warns
-  const [road, setRoad] = useState(0); // 0 Dallas · 1 the whole route · 2 the alerts shown · 3 over Bloomington · 4 phone
+  // while Riley follows up with the driver in Telegram; loops
   const [drive, setDrive] = useState(0); // 0…1 along DRIVE
+  const [tg, setTg] = useState(0); // Riley's messages shown
   const raf = useRef(0);
   useEffect(() => {
-    setRoad(0); setDrive(0);
+    setDrive(0); setTg(0);
     if (beat !== 5) return;
     const timers: Timers = [];
     setCursorOn(false);
-    let t0 = 0;
-    const tick = (now: number) => {
-      if (!t0) t0 = now;
-      const t = Math.min(1, (now - t0) / DRIVE_MS);
-      setDrive(driveAt(t));
-      if (t < 1) raf.current = requestAnimationFrame(tick);
+    const run = () => {
+      setDrive(0); setTg(0); cancelAnimationFrame(raf.current);
+      let t0 = 0;
+      const tick = (now: number) => {
+        if (!t0) t0 = now;
+        const t = Math.min(1, (now - t0) / DRIVE_MS);
+        setDrive(driveAt(t));
+        if (t < 1) raf.current = requestAnimationFrame(tick);
+      };
+      timers.push(setTimeout(() => { raf.current = requestAnimationFrame(tick); }, 700));
+      [900, 2600, 2900, 5600, 6000].forEach((ms, i) => timers.push(setTimeout(() => setTg(i + 1), ms)));
     };
-    timers.push(setTimeout(() => { raf.current = requestAnimationFrame(tick); }, 700));
-    const end = 700 + DRIVE_MS;
-    timers.push(
-      setTimeout(() => { setRoad(1); setCursor("move"); setAt({ x: DROP_WIDE.x + 60, y: DROP_WIDE.y + 140 }); setCursorOn(true); }, end + 600),
-      setTimeout(() => { setRoad(2); setCursor("move"); setAt(viaCam({ x: DROP_WIDE.x + 10, y: DROP_WIDE.y + 12 }, DROP_CAM)); }, end + 1900),
-      setTimeout(() => setCursor("hover"), end + 1900 + TRAVEL),
-      setTimeout(() => { setRoad(3); setCursor("move"); setAt(viaCam({ x: ALERT_PIN.x - 4, y: ALERT_PIN.y + 6 }, MAP)); }, end + 3200),
-      setTimeout(() => setCursor("hover"), end + 3200 + TRAVEL),
-      setTimeout(() => { setRoad(4); setCursorOn(false); }, end + 5000),
-    );
-    return () => { cancelAnimationFrame(raf.current); timers.forEach(clearTimeout); };
+    run();
+    const id = setInterval(run, 700 + DRIVE_MS + 3500);
+    return () => { clearInterval(id); cancelAnimationFrame(raf.current); timers.forEach(clearTimeout); };
   }, [beat]);
   const truck = along(drive);
 
-  // beat 6: the Road alerts tab — click, the list, a light zoom on it
-  const [tab, setTab] = useState(0); // 0 map · 1 the tab · 2 zoomed
+  // beat 6: the driver's navigator, centre stage → it pulls right as the alert goes out to the driver and the team →
+  // the web app comes in: the alert on the route → over Bloomington → back out → the Road alerts tab
+  const [road, setRoad] = useState(0); // 0 phone centre · 1 phone right + the alert card · 2 the web app, whole route · 3 toward the dropoff · 4 over Bloomington · 5 back out · 6 the tab · 7 zoomed
   useEffect(() => {
-    setTab(0);
+    setRoad(0);
     if (beat !== 6) return;
     const timers: Timers = [];
-    setCursorOn(true);
-    press(timers, 300, ALERTS_BTN, set, () => {
-      setTab(1);
-      timers.push(setTimeout(() => { setCursorOn(false); setTab(2); }, 1200));
-    });
-    return () => timers.forEach(clearTimeout);
+    const run = () => {
+      setRoad(0); setCursorOn(false); setCursor("move"); setAt({ x: 1300, y: 700 });
+      timers.push(
+        setTimeout(() => setRoad(1), 2600),
+        setTimeout(() => setRoad(2), 9000),
+        setTimeout(() => { setRoad(3); setAt(viaCam({ x: DROP_WIDE.x + 10, y: DROP_WIDE.y + 12 }, DROP_CAM)); setCursorOn(true); }, 10600),
+        setTimeout(() => setCursor("hover"), 10600 + TRAVEL),
+        setTimeout(() => { setRoad(4); setCursor("move"); setAt(viaCam({ x: ALERT_PIN.x - 4, y: ALERT_PIN.y + 6 }, MAP)); }, 12400),
+        setTimeout(() => setCursor("hover"), 12400 + TRAVEL),
+        setTimeout(() => { setRoad(5); setCursor("move"); setAt({ x: ALERT_PIN.x + 40, y: ALERT_PIN.y + 30 }); }, 15000),
+      );
+      press(timers, 16600, ALERTS_BTN, set, () => {
+        setRoad(6);
+        timers.push(setTimeout(() => { setCursorOn(false); setRoad(7); }, 1300));
+      });
+    };
+    run();
+    const id = setInterval(run, 23000);
+    return () => { clearInterval(id); timers.forEach(clearTimeout); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [beat]);
 
@@ -362,23 +373,27 @@ function Scene({ beat }: { beat: number }) {
       ) : null,
     }
     : beat === 5 ? {
-      layers: [{ src: LIVE_ZOOM_EMPTY, on: true }, { src: LIVE, on: road >= 1 }, { src: LIVE_ALERT, on: road >= 2 }, { src: ALERT_MAP, on: road >= 3 }],
-      cam: road === 0 ? MAP : road === 3 || road === 4 ? MAP : road === 2 ? DROP_CAM : null,
-      slowCam: true,
-      // the app's own truck marker riding the blue line; gone once the map pulls out
+      layers: [{ src: LIVE_ZOOM_EMPTY, on: true }],
+      cam: MAP,
+      // the app's own truck marker riding the blue line
       children: (
         <>
         {/* behind the truck the route turns light blue, as the app draws a driven stretch */}
-        <svg width={1600 * K} height={1000 * K} viewBox="0 0 1600 1000" style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none", opacity: road === 0 ? 1 : 0, transition: "opacity .3s" }}>
+        <svg width={1600 * K} height={1000 * K} viewBox="0 0 1600 1000" style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none" }}>
           <polyline points={driven(drive).map((p) => p.join(",")).join(" ")} fill="none" stroke="#A8C8EE" strokeWidth={6.5} strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <div style={{ position: "absolute", left: truck.x * K, top: truck.y * K, transform: `translate(-50%, -50%) scale(${K})`, opacity: road === 0 ? 1 : 0, transition: "opacity .3s" }}>
+        <div style={{ position: "absolute", left: truck.x * K, top: truck.y * K, transform: `translate(-50%, -50%) scale(${K})` }}>
           <MapVehicleMarker heading={truck.heading} />
         </div>
         </>
       ),
     }
-    : beat === 6 ? { layers: [{ src: ALERT_MAP, on: true }, { src: ALERTS_TAB, on: tab >= 1 }], cam: tab === 2 ? TAB_CAM : null, press: tab === 0 ? ALERTS_BTN : null }
+    : beat === 6 ? {
+      layers: [{ src: LIVE_ALERT, on: true }, { src: ALERT_MAP, on: road >= 4 }, { src: ALERTS_TAB, on: road >= 6 }],
+      cam: road === 3 ? DROP_CAM : road === 4 ? MAP : road === 7 ? TAB_CAM : null,
+      slowCam: true,
+      press: road === 5 ? ALERTS_BTN : null,
+    }
     : undefined;
   const showCursor = cursorOn && beat !== 0 && !(beat === 3 && saved);
   // beat 1: under the zoom the cursor stays on Create load, through the camera
@@ -401,22 +416,23 @@ function Scene({ beat }: { beat: number }) {
               ))}
             </div>
           )}
-          <div className={beat === 2 ? "on" : ""}>Automatically, based on the truck&apos;s route</div>
+          <div className={beat === 2 ? "on" : ""}>Route and fuel plan, built the moment the load is entered</div>
           <div className={beat === 3 ? "on" : ""}>The load, live</div>
           <div className={beat === 4 ? "on" : ""}>Send the trip — with instructions</div>
-          <div className={beat === 5 ? "on" : ""}>Alerts on the road</div>
+          <div className={beat === 5 ? "on" : ""}>Track every mile, on route and off — fuel stops included</div>
           <div className={beat === 6 ? "on" : ""}>Every alert, on the load</div>
         </div>
       </div>
-      {/* a handwritten clue: the checks nobody had to remember */}
-      {beat === 1 && <Scribble x={860} y={680} text="Checked for you, every time" arrow="curl" arrowAt={{ dx: 360, dy: 54 }} rotate={14} delay={900} />}
       <div className="bk-stack">
         {beat === 0 && ANYWHERE.map((a, i) => (
           <div key={a.key} className="bk-any" style={{ left: a.x, top: a.y, animationDelay: `${-i * 1.3}s` }}>
             <span className="bk-any-logo">{a.logo}</span>{"riley" in a && <span className="bk-any-logo"><RileyBadge className="bk-riley" /></span>}{a.label}
           </div>
         ))}
-        <Window shot={SHOTS[shot ? err : 0]!} depth={0} zoomed={zoomed} pressed={pressed} routing={routing} route={beat === 2 ? route : 0} live={live} />
+        {/* a hint for the room: what the fuel plan is worth */}
+        {beat === 2 && <Scribble x={120} y={660} size={42} text="Save 3–5% on fuel when the plan is followed" arrow="curl" rotate={-100} arrowAt={{ dx: 210, dy: -175 }} delay={1200} />}
+        {beat === 2 && <Scribble x={150} y={722} size={32} color="#4B5563" text="Riley, on duty 24/7, keeps the driver on the plan" arrow="nudge" arrowAt={{ dx: -2000, dy: 0 }} delay={2200} />}
+        <Window shot={SHOTS[shot ? err : 0]!} depth={0} zoomed={zoomed} pressed={pressed} routing={routing} route={beat === 2 ? route : 0} live={live} away={beat === 6 && road < 2} />
         {beat === 4 && (
           <>
             {/* the app's own toast on a Telegram dispatch */}
@@ -430,7 +446,52 @@ function Scene({ beat }: { beat: number }) {
           </>
         )}
         {beat === 5 && (
-          <div className={`bk-phone${road === 4 ? " on" : ""}`}><FigmaPhone screen={NAV} width={330} alt="Driver app — low clearance ahead" /></div>
+          <div className="bk-phone on bk-tg">
+            <TgChat title="Truck 214 · Liam Morales" members="4 members, 3 online" height={720} large>
+              {tg >= 1 && (
+                <div className="tg-row tg-in">
+                  <span className="tg-av riley"><RileyBadge className="rl-badge" /></span>
+                  <div className="rl-m in tail riley-msg"><em>Riley</em>
+                    <p><span className="tg-at">@Liam</span> QuikTrip #1935 is 3 mi ahead — fill 50 gal there, it&apos;s the cheapest on your route<time>09:12</time></p></div>
+                </div>
+              )}
+              {tg >= 3 && (
+                <div className="tg-row tg-in">
+                  <span className="tg-av" style={{ background: "linear-gradient(#FF885E,#FF516A)" }}>LM</span>
+                  <div className="rl-m in tail"><em>Liam Morales</em><p>👍 pulling in<time>09:13</time></p></div>
+                </div>
+              )}
+              {tg >= 4 && (
+                <div className="tg-row tg-in">
+                  <span className="tg-av riley"><RileyBadge className="rl-badge" /></span>
+                  <div className="rl-m in tail riley-msg"><em>Riley</em>
+                    {tg >= 5 ? <p>Fueled 50 gal at $5.63 — right on plan ✅ Next: Flying J, Sikeston MO<time>09:31</time></p> : <p className="rl-typing">Checking the fuel card…</p>}</div>
+                </div>
+              )}
+            </TgChat>
+          </div>
+        )}
+        {beat === 6 && (
+          <>
+            <div className={`ea-phone${road >= 1 ? " right" : ""}${road >= 2 ? " gone" : ""}`}><FigmaPhone screen={NAV} width={330} alt="Driver app — low clearance ahead" /></div>
+            {/* the app's own feature card (Figma 8164:107463): the alert goes out to the driver and the team */}
+            <div className={`ea-card${road === 1 ? " on" : ""}`}>
+              <div className="ea-bg" />
+              <div className="ea-ill">
+                <img className="ea-glow" src="/figma/ea/glow.svg" alt="" />
+                <img className="ea-lines" src="/figma/ea/connectors.svg" alt="" width={512} height={370} />
+                <span className="ea-hub"><i className="ea-halo" /><i className="ea-halo b" /><img src="/figma/ea/siren.svg" alt="" width={44} height={44} /></span>
+                <span className="ea-sat" style={{ left: 96, top: 94 }}><img src="/figma/ea/truck.svg" alt="" width={24} height={24} /></span>
+                <span className="ea-sat" style={{ left: 356, top: 94 }}><img src="/figma/ea/pin.svg" alt="" width={24} height={24} /></span>
+                <span className="ea-sat ping" style={{ left: 96, top: 238 }}><img src="/figma/ea/user.svg" alt="" width={24} height={24} /><em>Driver</em></span>
+                <span className="ea-sat ping b" style={{ left: 356, top: 238 }}><img src="/figma/ea/phone.svg" alt="" width={24} height={24} /><em>Team</em></span>
+              </div>
+              <div className="ea-text">
+                <b>Bridge strikes, stopped before they happen</b>
+                <p>Low clearances, weight limits and closures on the route reach the driver and your team the moment they&apos;re ahead, so they can reroute in time.</p>
+              </div>
+            </div>
+          </>
         )}
         {showCursor && (
           <div className="bk-cursor">
@@ -450,8 +511,8 @@ export const DISPATCH_BLOCKS: SlideDef = {
     "And the moment it's created, the route and the fuel plan are built automatically from the truck's route — which stations, how many gallons, at what price.",
     "Save the route and you're back on the load — live: where the truck is, its speed, miles left and ETA, and both fuel stops on the map, the first one just ahead.",
     "Send to driver — by the app, Telegram or email — and the message carries the instructions: pickup and delivery, check-in, appointment, the fuel stops, the route link.",
-    "On the road, the truck heads to its fuel stop — and Rooler already sees the low clearance ahead on the route. The driver's navigator warns them before they get there.",
-    "And every alert on the road lands on the load, so dispatch sees what the driver sees.",
+    "On the road we track every mile, on route and off. The truck takes its planned fuel detour — and Riley follows up with the driver in Telegram: which stop, how many gallons, then confirms the fill against the fuel card.",
+    "And the alerts. The driver's navigator warns about the low clearance ahead. Bridge strikes and other critical alerts — low clearances, weight limits, closures — reach the driver and the team before the truck gets there, and every alert lands on the load: on the map and in the Road alerts tab.",
   ],
   render: ({ beat }) => <Scene beat={beat} />,
 };

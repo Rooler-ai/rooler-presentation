@@ -678,3 +678,48 @@
 .tg-input span.typed{height:auto!important;max-height:none;overflow:visible;align-items:flex-end}
 .tg-input span.typed em{padding-bottom:1px}
 .tg-input{flex:none}
+/* slide 5 · beat 5: Riley in Telegram beside the drive */
+.bk-tg{right:-70px;top:40px}
+/* slide 5 · beat 6: the navigator centre stage, then it pulls right */
+.ea-phone{position:absolute;top:60px;left:417px;z-index:27;filter:drop-shadow(0 24px 48px rgba(16,24,40,.25));animation:ea-in .6s cubic-bezier(.22,1,.36,1) backwards;transition:left 1.1s cubic-bezier(.65,0,.35,1),opacity .7s,transform .9s}
+.ea-phone.right{left:800px}
+.ea-phone.gone{opacity:0;transform:translateX(60px) scale(.96)}
+@keyframes ea-in{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+/* the app's feature card (Figma 8164:107463) at its own 512×490, scaled up */
+.ea-card{position:absolute;left:40px;top:120px;width:512px;height:490px;z-index:26;border:1px solid #E9EAEB;border-radius:16px;overflow:hidden;font-family:var(--font-inter),Inter,system-ui,sans-serif;
+  transform-origin:0 0;opacity:0;transform:translateX(-30px) scale(1.3);transition:opacity .6s,transform .8s cubic-bezier(.22,1,.36,1);box-shadow:0 30px 70px rgba(16,24,40,.18);pointer-events:none}
+.ea-card.on{opacity:1;transform:scale(1.3);transition-delay:.5s}
+.ea-bg{position:absolute;inset:-1px;background:linear-gradient(180deg,#fff 47.917%,#1F7BD1 155.34%)}
+.ea-ill{position:absolute;left:0;top:1px;width:512px;height:370px}
+.ea-glow{position:absolute;left:86px;top:26px;width:340px;height:340px;max-width:none;animation:ea-glow 2.4s ease-in-out infinite}
+.ea-lines{position:absolute;left:0;top:0;max-width:none}
+.ea-hub{position:absolute;left:196px;top:136px;width:120px;height:120px;box-sizing:border-box;border-radius:60px;background:rgba(255,255,255,.7);border:1.5px solid #BCD7F1;backdrop-filter:blur(6px);display:grid;place-items:center}
+.ea-hub img{animation:ea-flash 1.2s ease-in-out infinite}
+.ea-halo{position:absolute;inset:-1.5px;border-radius:50%;border:1.5px solid #1F7BD1;opacity:0;animation:ea-halo 2.4s ease-out infinite}
+.ea-halo.b{animation-delay:1.2s}
+.ea-sat{position:absolute;width:60px;height:60px;box-sizing:border-box;border-radius:30px;background:rgba(255,255,255,.7);border:1px solid #BCD7F1;backdrop-filter:blur(4px);display:grid;place-items:center}
+.ea-sat em{position:absolute;top:66px;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:500;color:#1F7BD1;opacity:0;animation:ea-tag 2.4s ease-in-out infinite}
+/* the alert reaches the driver, then the team: their circles light up in turn */
+.ea-sat.ping{animation:ea-ping 2.4s ease-out infinite .6s}
+.ea-sat.ping.b{animation-delay:1.2s}.ea-sat.ping.b em{animation-delay:.6s}
+.ea-text{position:absolute;left:41px;top:371px;width:430px;text-align:center}
+.ea-text b{display:block;font-size:20px;font-weight:500;line-height:32px;color:#2D2C2C}
+.ea-text p{margin:10px 0 0;font-size:14px;line-height:18px;color:#5E6270}
+@keyframes ea-glow{0%,100%{opacity:.8;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes ea-halo{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes ea-flash{0%,100%{transform:none}50%{transform:scale(1.1) rotate(-4deg)}}
+@keyframes ea-ping{0%,30%{box-shadow:0 0 0 0 rgba(31,123,209,.5);background:rgba(255,255,255,.7)}40%{background:#E3EFFB;box-shadow:0 0 0 0 rgba(31,123,209,.45)}75%{box-shadow:0 0 0 14px rgba(31,123,209,0)}100%{background:rgba(255,255,255,.7);box-shadow:0 0 0 0 rgba(31,123,209,0)}}
+@keyframes ea-tag{0%,30%{opacity:0}45%,80%{opacity:1}100%{opacity:0}}
+/* slide 5 · beat 6, softer: everything eases in and out with blur, and hand-offs overlap */
+.ea-phone{animation:ea-in 1.1s cubic-bezier(.22,1,.36,1) backwards;transition:left 1.4s cubic-bezier(.65,0,.35,1),opacity 1.2s ease,transform 1.4s cubic-bezier(.22,1,.36,1),filter 1.2s ease}
+.ea-phone.gone{opacity:0;transform:translateX(40px) scale(.97);filter:blur(6px) drop-shadow(0 24px 48px rgba(16,24,40,0))}
+@keyframes ea-in{from{opacity:0;transform:translateY(24px) scale(.98);filter:blur(8px)}to{opacity:1;transform:none}}
+.ea-card{box-shadow:0 24px 60px rgba(16,24,40,.10);filter:blur(10px);transform:translateX(-24px) scale(1.24);
+  transition:opacity 1.2s ease,transform 1.5s cubic-bezier(.22,1,.36,1),filter 1.2s ease}
+.ea-card.on{filter:none;transform:scale(1.3);transition-delay:.7s}
+/* the siren card blends into the slide: no box, no border, no shadow; its blue wash feathers out to the slide's own grey */
+.ea-card{border:none;border-radius:0;box-shadow:none;overflow:visible}
+.ea-bg{inset:-60px -80px -40px;background:radial-gradient(ellipse 50% 46% at 50% 80%,rgba(31,123,209,.28),rgba(31,123,209,.10) 55%,transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 55%,#000 50%,transparent 100%);mask-image:radial-gradient(ellipse 70% 70% at 50% 55%,#000 50%,transparent 100%)}
+.ea-bg{inset:-80px -100px -80px;background:radial-gradient(closest-side at 50% 62%,rgba(31,123,209,.26),rgba(31,123,209,.08) 60%,transparent 100%);-webkit-mask-image:none;mask-image:none}
+.ea-bg{display:none}

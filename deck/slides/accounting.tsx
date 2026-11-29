@@ -24,7 +24,6 @@ import { Check, CheckCheck, Image as ImageIcon } from "lucide-react";
 import type { SlideDef } from "@/deck/engine/types";
 import { DocScan } from "@/deck/ui/doc-scan";
 import { FigmaPhone } from "@/deck/ui/figma-phone";
-import { Scribble } from "@/deck/ui/scribble";
 import { TgChat } from "@/deck/ui/tg-chat";
 import { RileyBadge } from "@/shared/ui/icons/riley-logo";
 import { Browser, img, Marks, P } from "./kit";
@@ -217,7 +216,6 @@ function RileyTelegram() {
           </div>
         )}
       </div>
-      <Scribble x={160} y={770} text="Nobody typed a thing" arrow="curl" arrowAt={{ dx: 340, dy: 0 }} rotate={-15} delay={500} show={replied && t < TG.type2} />
     </>
   );
 }

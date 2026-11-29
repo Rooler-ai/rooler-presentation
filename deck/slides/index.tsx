@@ -7,6 +7,7 @@
 import type { SlideDef } from "@/deck/engine/types";
 import { CURSOR_ASSETS } from "@/deck/ui/cursor";
 import { OrbitingCircles } from "@/deck/ui/orbiting-circles";
+import { QRCodeSVG } from "qrcode.react";
 import { Badge } from "@/shared/ui/components/badge";
 import { FigmaPhone, PHONE_FRAME } from "@/deck/ui/figma-phone";
 import { DISPATCH } from "./dispatch";
@@ -185,22 +186,45 @@ const TOOLS: SlideDef = {
 };
 
 // ------------------------------------------------------------------ §42 Close
+const SETUP_URL = "https://rooler.ai/demo";
+// the tools a carrier juggles today — their real logos on the orbit (public/tools; indeed, maps, whatsapp, adp
+// from Simple Icons; DAT and Comdata from their own sites). `w` = a wide wordmark, drawn wider than a square icon
+type Logo = { src: string; alt: string; w?: boolean };
+const T_ = (f: string) => img(`/tools/${f}`);
+const INNER_LOGOS: Logo[] = [
+  { src: T_("telegram.svg"), alt: "Telegram" }, { src: T_("gmail.svg"), alt: "Gmail" }, { src: T_("excel.svg"), alt: "Excel" },
+  { src: T_("whatsapp.svg"), alt: "WhatsApp" }, { src: T_("truckerpath.png"), alt: "Trucker Path" },
+];
+const OUTER_LOGOS: Logo[] = [
+  { src: T_("samsara.svg"), alt: "Samsara", w: true }, { src: T_("datatruck.svg"), alt: "Datatruck", w: true }, { src: T_("dat-logo.svg"), alt: "DAT", w: true },
+  { src: T_("comdata.png"), alt: "Comdata", w: true }, { src: T_("quickbooks.svg"), alt: "QuickBooks" }, { src: T_("indeed-wordmark.svg"), alt: "Indeed", w: true },
+  { src: T_("adp.svg"), alt: "ADP" }, { src: T_("motive.svg"), alt: "Motive", w: true }, { src: T_("fleetio.svg"), alt: "Fleetio", w: true },
+];
+// the close: the tools a carrier juggles orbit one QR code with the Rooler mark — scan it, set it up
 const CLOSE: SlideDef = {
   id: "s42-close", section: "close", title: "Close", beats: 1,
-  notes: ["Rooler. Let's set it up for your fleet."],
+  notes: ["Every tool you juggle today, on one platform. Scan the code and let's set it up for your fleet."],
   render: () => (
-    <section className="slide cover on">
+    <section className="slide on">
       <Marks />
-      <img className="wordmark" src="/ref/logos/rooler_black.svg" alt="Rooler" />
-      <div className="cover-text">
-        <h1 className="display">Let's set it up for your fleet</h1>
-        <p className="lead">Dispatch, hiring, drivers, safety and fleet on one platform — with your trucks, drivers and loads.</p>
+      <div className="close-qr">
+        <div className="close-qr-text">
+          <h1 className="display">Let&apos;s set it up for your fleet</h1>
+          <p>Scan the code — rooler.ai/demo</p>
+        </div>
+        <div className="orbit">
+          <div className="qr-hub">
+            <QRCodeSVG value={SETUP_URL} size={176} level="H" marginSize={0} fgColor="#111827"
+              imageSettings={{ src: "/ref/logos/rooler_blue_qr.svg", height: 58, width: 51, excavate: true }} />
+          </div>
+          <OrbitingCircles radius={250} iconSize={76} duration={34} path>
+            {INNER_LOGOS.map((l) => <div key={l.alt} className="tool-logo"><img src={l.src} alt={l.alt} /></div>)}
+          </OrbitingCircles>
+          <OrbitingCircles radius={400} iconSize={96} duration={52} reverse path>
+            {OUTER_LOGOS.map((l) => <div key={l.alt} className={`tool-logo${l.w ? " wide" : ""}`}><img src={l.src} alt={l.alt} /></div>)}
+          </OrbitingCircles>
+        </div>
       </div>
-      <div className="close-mods">
-        {["Dispatch", "Hiring", "Drivers", "Safety", "Fleet", "Fuel", "Driver app", "AI agents"].map((m) => <span key={m} className="pill mono">{m}</span>)}
-      </div>
-      <p className="cover-foot">rooler.ai</p>
-      <div className="art blob" style={{ right: -200, bottom: -260, width: 1000, height: 1000, ["--c" as string]: "var(--blue)" }} />
     </section>
   ),
 };
@@ -217,7 +241,7 @@ export const SLIDES: SlideDef[] = [
   ...SAFETY,
   ...FLEET,
   AI,
-  TOOLS, CLOSE,
+  CLOSE,
 ];
 
 /** Everything the slides show — preloaded when the deck opens. */
