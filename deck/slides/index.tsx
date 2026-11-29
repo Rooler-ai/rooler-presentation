@@ -21,7 +21,7 @@ import { Head, img, Marks, S, usedImages } from "./kit";
 import { CONNECT } from "./connect";
 import { MOSAIC } from "./mosaic";
 import { SAFETY } from "./safety";
-import { RILEY } from "./riley";
+import { AI } from "./ai";
 
 // Module level, so they are in the preload list.
 const COVER_BOARD = S("cover-live-board");
@@ -216,7 +216,7 @@ export const SLIDES: SlideDef[] = [
   ...RETENTION,
   ...SAFETY,
   ...FLEET,
-  RILEY,
+  AI,
   TOOLS, CLOSE,
 ];
 
