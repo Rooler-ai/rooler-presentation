@@ -4,6 +4,7 @@
  *   → / ↓ / PageDown               next beat, then next slide
  *   ← / ↑ / PageUp                 back
  *   Space                          freeze / resume every animation on the stage
+ *   tap / click                    left third: back · elsewhere: next
  *   Home / End                     first / last slide
  *   F  fullscreen     N  presenter notes
  * Changes are instant — no transitions. Every image the deck uses is
@@ -91,7 +92,9 @@ export function Deck({ slides, preload = [] }: { slides: SlideDef[]; preload?: s
   return (
     <div
       className="fixed inset-0 overflow-hidden"
-      style={{ background: "#0b0c0f" }}
+      style={{ background: "#0b0c0f", touchAction: "manipulation" }}
+      // tap or click: the left third goes back, anywhere else goes forward (phones have no arrow keys)
+      onClick={(e) => { if (e.clientX < window.innerWidth / 3) prev(); else next(); }}
     >
       <div
         id="stage"
