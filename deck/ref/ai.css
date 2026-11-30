@@ -199,3 +199,5 @@
 .vr-answer span.now{opacity:1;transform:none}
 .vr-answer span.past{opacity:.28;transform:translateY(-4px)}
 .vr-answer span.gone{opacity:0;max-height:0;margin:0;transform:translateY(-12px)}
+.bi-orb{position:absolute;width:213.37px;height:213.37px;transform-origin:0 0;z-index:3;pointer-events:none}
+.bi-orb .vr-orb{background:#EEF3FA}

@@ -8,6 +8,7 @@
 import { useEffect, useState } from "react";
 import type { SlideDef } from "@/deck/engine/types";
 import { DeckCursor, type CursorState } from "@/deck/ui/cursor";
+import { Hint } from "@/deck/ui/hint";
 import { Browser, Marks, P } from "./kit";
 
 const W = 1164;
@@ -91,6 +92,7 @@ function Scene({ title, beats, beat }: { title: string; beats: Beat[]; beat: num
   const b = beats[Math.min(beat, beats.length - 1)]!;
   return (
     <section className="slide on">
+      {b.step.startsWith("Violations") && <Hint y={880} lines={["See where your violations come from", "A DVIR defect keeps repeating?", "Rooler suggests adding it to the pre-trip"]} />}
       <Marks />
       <div className="score-head">
         <div className="eyebrow"><i className="dash" style={{ background: "var(--safety)" }} />Safety</div>

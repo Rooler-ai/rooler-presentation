@@ -23,6 +23,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { SlideDef } from "@/deck/engine/types";
 import { DeckCursor, type CursorState } from "@/deck/ui/cursor";
 import { FigmaPhone } from "@/deck/ui/figma-phone";
+import { Hint } from "@/deck/ui/hint";
 import { IconLink03, IconUsers01, IconSearchLg } from "@/shared/ui/icons/untitled-icons";
 import { Browser, Marks, P, S } from "./kit";
 
@@ -364,6 +365,7 @@ function Scene({ beat }: { beat: number }) {
 
   return (
     <section className="slide on">
+      {beat === 5 && <Hint y={900} size={34} lines={["Every lost lead is another shot at a driver", "They come back into your pipeline on their own"]} />}
       <Marks />
       <div className="score-head">
         <div className="eyebrow"><i className="dash" style={{ background: "var(--hr)" }} />Hiring</div>

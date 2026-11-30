@@ -17,6 +17,7 @@ import { useEffect, useState } from "react";
 import type { SlideDef } from "@/deck/engine/types";
 import { DeckCursor, type CursorState } from "@/deck/ui/cursor";
 import { Browser, img, Marks } from "./kit";
+import { Hint } from "@/deck/ui/hint";
 
 const W = 1164;
 const H = 790;
@@ -114,6 +115,7 @@ function Scene({ beat }: { beat: number }) {
 
   return (
     <section className="slide on">
+      {beat === 1 && <Hint y={940} size={32} lines={["A driver who quits costs $8–12K to replace", "Know who's at risk before they go"]} />}
       <Marks />
       <div className="score-head">
         <div className="eyebrow">

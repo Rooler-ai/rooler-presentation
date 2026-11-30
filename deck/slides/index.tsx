@@ -23,6 +23,7 @@ import { CONNECT } from "./connect";
 import { MOSAIC } from "./mosaic";
 import { SAFETY } from "./safety";
 import { AI } from "./ai";
+import { SAVINGS } from "./savings";
 
 // Module level, so they are in the preload list.
 const COVER_BOARD = S("cover-live-board");
@@ -241,6 +242,7 @@ export const SLIDES: SlideDef[] = [
   ...SAFETY,
   ...FLEET,
   AI,
+  SAVINGS,
   CLOSE,
 ];
 

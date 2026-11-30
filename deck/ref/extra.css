@@ -93,3 +93,44 @@ body.print .cmp-tick{opacity:1}
 .tool-logo img{width:48%;height:48%;object-fit:contain}
 .tool-logo.wide img{width:72%;height:40%}
 .tool-logo.wide img{width:84%;height:50%}
+/* the savings slide (deck/slides/savings.tsx) */
+.sv-stage{position:absolute;left:660px;top:150px;width:1164px;height:800px}
+.sv-card{position:absolute;top:0;width:560px;background:#fff;border:1px solid #E6E8EC;border-radius:24px;padding:30px 32px 26px;box-shadow:0 20px 50px rgba(16,24,40,.08);font-family:var(--font-inter),Inter,system-ui,sans-serif;transition:opacity .9s ease,transform 1.1s cubic-bezier(.22,1,.36,1),filter .9s}
+.sv-stack{left:0}.sv-value{left:604px}
+.sv-stage.b0 .sv-stack{left:302px}
+.sv-stage.b0 .sv-value{opacity:0;transform:translateX(40px);filter:blur(8px);pointer-events:none}
+.sv-stage.b1 .sv-stack{opacity:.55}
+.sv-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.sv-h span{font-size:24px;font-weight:600;color:#1A1D24;letter-spacing:-.01em}
+.sv-h em{font-style:normal;font-size:15px;color:#8A909C}
+.sv-row{display:flex;align-items:center;gap:16px;padding:15px 0;border-top:1px solid #F0F1F4;opacity:0;animation:sv-in .7s cubic-bezier(.22,1,.36,1) forwards}
+.sv-stage.b0 .sv-value .sv-row{animation:none}
+.sv-logos{display:flex;gap:6px;width:92px;flex:none}
+.sv-logos img{width:40px;height:40px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid #EEF0F3;padding:5px}
+.sv-ico{width:46px;height:46px;flex:none;border-radius:14px;background:#E9F3EC;color:#1E8E4E;display:grid;place-items:center}
+.sv-ico svg{width:24px;height:24px}
+.sv-what{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.sv-what b{font-size:20px;font-weight:600;color:#1F2430}
+.sv-what i{font-style:normal;font-size:15px;color:#7A808C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-amt{font-size:20px;font-weight:600;color:#1F2430;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sv-amt.plus{color:#1E8E4E;font-size:24px}
+.sv-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;padding-top:18px;border-top:2px solid #1F2430;opacity:0;animation:sv-in .7s ease forwards}
+.sv-total span{font-size:18px;color:#5E6270}
+.sv-total b{font-size:38px;font-weight:700;color:#1F2430;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sv-total.big{opacity:1;animation:none;border-top-color:#1E8E4E}
+.sv-total.big b{font-size:52px;color:#1E8E4E}
+.sv-kept{margin-top:16px;font-size:15px;color:#8A909C}
+.sv-risk{display:flex;align-items:center;gap:10px;margin-top:18px;padding:14px 16px;border-radius:14px;background:#FFF1F0;color:#B42318;font-size:17px;font-weight:500;opacity:0;animation:sv-in .7s ease forwards}
+.sv-risk svg{width:22px;height:22px;flex:none}
+.sv-stage.b0 .sv-risk{animation:none}
+@keyframes sv-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sv-logos{width:110px;flex-direction:column;gap:4px;align-items:flex-start}
+.sv-logos img{width:auto;height:auto;max-width:104px;max-height:30px;border:none;padding:0;border-radius:0;background:none}
+.sv-total span{white-space:nowrap;margin-right:16px}
+.sv-what i{font-size:16px}
+.sv-h em{font-size:16px}
+.sv-kept{font-size:16px}
+.sv-card{padding:34px 34px 28px}
+.sv-grand{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:6px;padding-top:18px;border-top:2px solid #1E8E4E}
+.sv-grand em{font-style:normal;font-size:18px;color:#5E6270;white-space:nowrap;letter-spacing:0}
+.sv-grand b{font-size:52px;font-weight:700;color:#1E8E4E;letter-spacing:-.02em;font-variant-numeric:tabular-nums}

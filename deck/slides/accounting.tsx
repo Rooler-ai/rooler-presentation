@@ -25,6 +25,7 @@ import type { SlideDef } from "@/deck/engine/types";
 import { DocScan } from "@/deck/ui/doc-scan";
 import { FigmaPhone } from "@/deck/ui/figma-phone";
 import { TgChat } from "@/deck/ui/tg-chat";
+import { Hint } from "@/deck/ui/hint";
 import { RileyBadge } from "@/shared/ui/icons/riley-logo";
 import { Browser, img, Marks, P } from "./kit";
 import { CaptureLoop, type LoopStep } from "./safety";
@@ -224,6 +225,8 @@ function Scene({ beat }: { beat: number }) {
   const b = BEATS[Math.min(beat, BEATS.length - 1)]!;
   return (
     <section className="slide on">
+      {beat === 2 && <Hint y={790} lines={["Owner statements, generated for you", "Settling with owner-operators used to be a headache —", "now it's one click, and they see it in their app"]} />}
+      {beat === TG_BEAT && <Hint y={790} lines={["Accounting, simplified end to end", "POD → invoice → factoring, from one chat"]} />}
       <Marks />
       <div className="score-head">
         <div className="eyebrow"><i className="dash" style={{ background: "var(--fuel)" }} />Accounting</div>

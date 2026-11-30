@@ -723,3 +723,9 @@
   -webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 55%,#000 50%,transparent 100%);mask-image:radial-gradient(ellipse 70% 70% at 50% 55%,#000 50%,transparent 100%)}
 .ea-bg{inset:-80px -100px -80px;background:radial-gradient(closest-side at 50% 62%,rgba(31,123,209,.26),rgba(31,123,209,.08) 60%,transparent 100%);-webkit-mask-image:none;mask-image:none}
 .ea-bg{display:none}
+/* the siren reads as an alert: red, like the navigator's low-clearance banner (the Figma icon's shape, coloured by mask) */
+.ea-siren{width:44px;height:44px;background:#E5372E;-webkit-mask:url(/figma/ea/siren.svg) center/contain no-repeat;mask:url(/figma/ea/siren.svg) center/contain no-repeat;animation:ea-flash 1.2s ease-in-out infinite}
+.ea-hub{background:rgba(255,240,239,.85);border-color:#F5B8B4}
+.ea-halo{border-color:#E5372E}
+.ea-glow{opacity:0;animation:none}
+.ea-ill::before{content:"";position:absolute;left:116px;top:56px;width:280px;height:280px;border-radius:50%;background:radial-gradient(closest-side,rgba(229,55,46,.28),rgba(229,55,46,.08) 60%,transparent);animation:ea-glow 1.2s ease-in-out infinite}

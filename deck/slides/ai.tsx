@@ -204,8 +204,26 @@ function Numbers() {
   }, []);
   return (
     <>
-      <Phone src={OWNER[p.screen as keyof typeof OWNER]} cam={p.cam} alt="Owner app — analytics" cursor={{ on: p.cursorOn, at: p.at, state: p.cursor }} />
+      <Phone cam={p.cam} cursor={{ on: p.cursorOn, at: p.at, state: p.cursor }}>
+        <FigmaPhone screen={OWNER[p.screen as keyof typeof OWNER]} width={PW} alt="Owner app — analytics" />
+        {/* the tab bar's orb: the same live one the voice beat taps (the export's baked-in orb sits under it) */}
+        {p.screen !== "expenses" && <BarOrb />}
+      </Phone>
     </>
+  );
+}
+
+/** The owner app's tab-bar orb (at 194, 780 pt on the 390×844 screen), drawn with the voice beat's markup. */
+const BAR_ORB = { x: 194, y: 780, d: 213.37 / 3 }; // the voice beat's orb is sized on a 3× screen
+function BarOrb() {
+  const sc = K / 3;
+  return (
+    <div className="bi-orb" style={{ left: OX + BAR_ORB.x * K - (BAR_ORB.d * K) / 2, top: OY + BAR_ORB.y * K - (BAR_ORB.d * K) / 2, transform: `scale(${sc})` }}>
+      <div className="vr-orb" style={{ left: 0, top: 0, width: 213.37, height: 213.37 }}>
+        <i className="vr-orb-ring" />
+        <span className="vr-orb-btn"><i className="vr-blob a" /><i className="vr-blob b" /><i className="vr-blob c" /><i className="vr-sheen" /></span>
+      </div>
+    </div>
   );
 }
 

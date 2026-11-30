@@ -25,6 +25,7 @@ import type { SlideDef } from "@/deck/engine/types";
 import { DeckCursor, type CursorState } from "@/deck/ui/cursor";
 import { FigmaPhone } from "@/deck/ui/figma-phone";
 import { Browser, img, Marks, P, S } from "./kit";
+import { Hint } from "@/deck/ui/hint";
 import POS from "@/public/screens/tab-cursor.json";
 
 const W = 1164;
@@ -196,6 +197,7 @@ function Scene({ beat }: { beat: number }) {
 
   return (
     <section className="slide on">
+      {beat === 3 && <Hint y={880} lines={["An intelligent PM plan", "Service planned between loads — no missed runs", "and the AI calls the shop to book it"]} />}
       <Marks />
       <div className="score-head">
         <div className="eyebrow"><i className="dash" style={{ background: "var(--fleet)" }} />Fleet</div>

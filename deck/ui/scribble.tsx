@@ -18,21 +18,21 @@ const ARROWS = {
 
 type Props = {
   x: number; y: number; text: string;
-  arrow?: keyof typeof ARROWS; arrowAt?: { dx: number; dy: number };
+  arrow?: keyof typeof ARROWS | "none"; arrowAt?: { dx: number; dy: number };
   flip?: boolean; rotate?: number; delay?: number; size?: number; color?: string; show?: boolean;
 };
 
 export function Scribble({ x, y, text, arrow = "curl", arrowAt = { dx: 20, dy: 46 }, flip, rotate = 0, delay = 0, size = 46, color = "#1F2937", show = true }: Props) {
-  const a = ARROWS[arrow];
+  const a = arrow === "none" ? null : ARROWS[arrow];
   const st = { "--d": `${delay}ms` } as CSSProperties;
   return (
     <div className={`scribble${show ? " on" : ""}`} style={{ left: x, top: y, color, ...st }}>
       <span className="scribble-text" style={{ fontSize: size }}>{text}</span>
-      <svg className="scribble-arrow" width={a.w} height={a.h} viewBox={`0 0 ${a.w} ${a.h}`}
+      {a && <svg className="scribble-arrow" width={a.w} height={a.h} viewBox={`0 0 ${a.w} ${a.h}`}
         style={{ left: arrowAt.dx, top: arrowAt.dy, transform: `${flip ? "scaleX(-1) " : ""}rotate(${rotate}deg)` }}>
         <path d={a.d} pathLength={1} />
         <path d={a.head} pathLength={1} className="scribble-head" />
-      </svg>
+      </svg>}
     </div>
   );
 }

@@ -480,7 +480,7 @@ function Scene({ beat }: { beat: number }) {
               <div className="ea-ill">
                 <img className="ea-glow" src="/figma/ea/glow.svg" alt="" />
                 <img className="ea-lines" src="/figma/ea/connectors.svg" alt="" width={512} height={370} />
-                <span className="ea-hub"><i className="ea-halo" /><i className="ea-halo b" /><img src="/figma/ea/siren.svg" alt="" width={44} height={44} /></span>
+                <span className="ea-hub"><i className="ea-halo" /><i className="ea-halo b" /><i className="ea-siren" /></span>
                 <span className="ea-sat" style={{ left: 96, top: 94 }}><img src="/figma/ea/truck.svg" alt="" width={24} height={24} /></span>
                 <span className="ea-sat" style={{ left: 356, top: 94 }}><img src="/figma/ea/pin.svg" alt="" width={24} height={24} /></span>
                 <span className="ea-sat ping" style={{ left: 96, top: 238 }}><img src="/figma/ea/user.svg" alt="" width={24} height={24} /><em>Driver</em></span>
@@ -488,7 +488,7 @@ function Scene({ beat }: { beat: number }) {
               </div>
               <div className="ea-text">
                 <b>Bridge strikes, stopped before they happen</b>
-                <p>Low clearances, weight limits and closures on the route reach the driver and your team the moment they&apos;re ahead, so they can reroute in time.</p>
+                <p>One strike can cost hundreds of thousands of dollars. Low clearances, weight limits and closures reach the driver and your team the moment they&apos;re ahead, so they reroute in time.</p>
               </div>
             </div>
           </>
