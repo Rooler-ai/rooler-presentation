@@ -5,7 +5,8 @@
  *
  * SOURCES (checked 2026-11-30; no vendor publishes a 100-truck price, so the stack is a range, "est.")
  * UPDATED 2026-11-30 from the user: Datatruck $20/truck/mo, FleetMule $16/truck/mo, Call2Action $16/truck/mo
- *   (assumed the same rate; confirm). Value now: fuel 3% × ATRI $41,450/truck × 100 = $124K; 5 drivers ×
+ *   (assumed the same rate; confirm). Value now: fuel 3% × $1.5M/month × 12 = $540K (the user's figure for a
+ *   100-truck fleet; ATRI's average would be ~$4.1M a year); 5 drivers ×
  *   ~$12K (newer survey $12,799) = $60K; tools = the stack, $74.9K gross. Earlier estimates below:
  * TMS $800–1,500/mo: QuickManage $599/mo for 41–60 trucks, custom above (quickmanage.ai/pricing);
  *   Datatruck $499/mo for 26–40, custom above (datatruck.io/blog/per-truck-vs-flat-rate-tms-pricing-what-carriers-pay).
@@ -36,7 +37,7 @@ const STACK = [
 ];
 const YEAR = STACK.reduce((s, r) => s + r.mo, 0) * 12; // $70,800 (QuickBooks stays: Rooler exports to it)
 const VALUE = [
-  { icon: Fuel, what: "Fuel plan followed", how: "3% of ~$4.1M in fuel for 100 trucks", amt: 124000 },
+  { icon: Fuel, what: "Fuel plan followed", how: "3% of ~$1.5M a month in fuel", amt: 540000 },
   { icon: UserCheck, what: "5 drivers kept", how: "~$12K to replace each one who quits", amt: 60000 },
   { icon: Layers, what: "4 tools replaced", how: "the stack above, every year", amt: Math.round(YEAR / 1000) * 1000 },
 ];
@@ -112,7 +113,7 @@ export const SAVINGS: SlideDef = {
   id: "savings", section: "close", title: "What it's worth at 100 trucks", beats: 2,
   notes: [
     "Take a carrier at 100 trucks. Today that's four separate tools — Datatruck at $20 a truck, Call2Action and FleetMule at $16 a truck each, and Fleetio — about $5,900 a month, close to $71K a year. Your ELD and QuickBooks stay; Rooler connects to them.",
-    "And here's what comes back. 100 trucks burn about $4 million in fuel a year — follow the fuel plan and save 3%, that's $124K. Keep five drivers who would have quit — $60K. Drop the four tools — $71K. That's over a quarter of a million dollars a year, and one avoided bridge strike can save hundreds of thousands on its own.",
+    "And here's what comes back. A 100-truck fleet burns around $1.5 million in fuel a month — $18 million a year. Follow the fuel plan and save 3%, that's $540K. Keep five drivers who would have quit — $60K. Drop the four tools — $71K. That's about $670K a year, and one avoided bridge strike can save hundreds of thousands on its own.",
   ],
 
   render: ({ beat }) => <Scene beat={beat} />,

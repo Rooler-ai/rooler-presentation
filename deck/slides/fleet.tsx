@@ -40,7 +40,7 @@ const SHOT = {
   main: S("tab-truck-main"), pti: S("tab-truck-pti"), history: S("tab-truck-history"),
   issues: P("issues"), issue: img("/figma/issue-detail.png"),
   mPm: img("/figma/maint-pm.png"), mList: img("/figma/maint-list.png"), mItem: img("/figma/maint-item.png"), mWo: img("/figma/maint-wo.png"),
-  inv: P("inventory"),
+  inv: P("inventory"), invAsset: img("/figma/inv-asset.png"), invDriver: img("/figma/inv-driver.png"),
   ptiList: P("pti"), ptiNew: P("pti-new"), ptiDesk: img("/figma/pti-desk-detail.png"),
 };
 type Shot = keyof typeof SHOT;
@@ -86,13 +86,21 @@ const M_OPEN_WO: Pt = { x: 104, y: 511 }; // "Open work order"
 const M_WO_CAM: Rect = { x: 0, y: 60, w: 1200 }; // stage, when, where, estimate, what it clears
 const M_WO_CAM2: Rect = { x: 0, y: 925, w: 1200 }; // line items: parts, labor, the item each line clears
 
+// beat 5 — the inventory screens are Figma frames 1920 px wide (masked "(deck)" copies of 6629:150919 and
+// 6738:165803), drawn 1164 wide like the captures: their page px are ×1600/1920
+const INV_ROW: Pt = { x: 206, y: 292 }; // a row on the inventory list
+const A_CAM1: Rect = { x: 216, y: 100, w: 1040 }; // "receipt waiting on Daniel Brooks" + every handoff, signed, with its condition
+const A_CAM2: Rect = { x: 1010, y: 300, w: 590 }; // asset info and the current assignment: who has it, given out by whom, its value
+const A_DRIVER: Pt = { x: 1452, y: 582 }; // "Daniel Brooks" → the driver's inventory tab
+const D_CAM: Rect = { x: 690, y: 100, w: 910 }; // what this driver is responsible for: receipts, value on file
+
 const STEPS = [
   "One truck — everything stored",
   "Pre-trips from the driver app",
   "Issues opened and fixed",
   "Maintenance — the PM plan and every item",
   "Work orders — approved, booked, done",
-  "Inventory — every device and part",
+  "Inventory — signed off, valued, ready for the driver",
 ];
 
 function Scene({ beat }: { beat: number }) {
@@ -182,11 +190,21 @@ function Scene({ beat }: { beat: number }) {
         after(7600, () => setCam(M_WO_CAM2)); // the line items
       });
     } else {
-      setShot("inv"); setCam(null); setCursor("move"); setAt({ x: 700, y: 700 });
-      after(1500, () => setCam(CAM.inv!)); // the whole page first, then the types table
-      stop = loop(5200, () => {
-        hover(400, { x: 206, y: 292 }); // Driver Tablet (beside it, the row below in clear view)
-        hover(2800, { x: 206, y: 480 }); // Load Locks
+      // the list → one asset: every handoff signed, its value → the driver it's signed out to
+      const REST: Pt = { x: 1560, y: 770 };
+      stop = loop(21000, () => {
+        cut(); setShot("inv"); setCam(null); setHidden(false); setCursor("move"); setAt({ x: 700, y: 700 });
+        after(1200, () => setCam(CAM.inv!));
+        hover(1400, INV_ROW);
+        after(3600, () => setCam(null));
+        click(4200, INV_ROW, () => { cut(); setShot("invAsset"); setCam(null); });
+        after(5400, () => { setCursor("move"); setAt(REST); });
+        after(7000, () => { setHidden(true); setCam(A_CAM1); });
+        after(10400, () => setCam(A_CAM2));
+        after(13600, () => { setCam(null); setHidden(false); });
+        click(14200, A_DRIVER, () => { cut(); setShot("invDriver"); setCam(null); });
+        after(15400, () => { setCursor("move"); setAt(REST); });
+        after(16600, () => { setHidden(true); setCam(D_CAM); });
       });
     }
     return () => { stop(); timers.forEach(clearTimeout); };
@@ -197,6 +215,7 @@ function Scene({ beat }: { beat: number }) {
 
   return (
     <section className="slide on">
+      {beat === 5 && <Hint y={860} lines={["No more lost or damaged gear", "Signed out in good shape, signed back the same way", "New driver? The truck's ready and stocked on day one"]} />}
       {beat === 3 && <Hint y={880} lines={["An intelligent PM plan", "Service planned between loads — no missed runs", "and the AI calls the shop to book it"]} />}
       <Marks />
       <div className="score-head">
@@ -245,7 +264,7 @@ export const FLEET: SlideDef[] = [{
     "A fault comes in and it becomes a case: the truck is held, the desk calls the shops around it, brings back quotes and asks you to approve one — then books the bay and sends the driver directions.",
     "The desk plans every service on every truck into the gaps between loads, and every rule is tracked by date and miles, so nothing comes due unseen.",
     "What's due becomes one work order — the slot, the shop, parts, labor and cost — ready for you to approve, then booked and closed out on its own.",
-    "And every device and part — dash cams, ELDs, tablets, tires — is tracked: what you own, who has it, what it's worth. Trailers, yard visits and insurance live in Fleet too.",
+    "And inventory — this is onboarding. Every device and part on a truck — ELD, tablet, tires — is handed over with an e-signed receipt: the giver signs it's in good condition, the driver signs to receive it and returns it the same way. So the truck is ready before the driver shows up, nothing walks off, and you know the value of your inventory at all times — down to what each driver is responsible for.",
   ],
   render: ({ beat }) => <Scene beat={beat} />,
 }];
