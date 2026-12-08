@@ -123,14 +123,14 @@ function Num({ x, y, w, h, size, children, chip }: { x: number; y: number; w: nu
 
 type CardState = { call: string; note?: string; steps: number; status: string };
 /** A candidate card in the kanban's style (page px, 298 wide). */
-function LeadCard({ x, y, name, place, s }: { x: number; y: number; name: string; place: string; s: CardState }) {
+function LeadCard({ x, y, name, place, s, live }: { x: number; y: number; name: string; place: string; s: CardState; live?: boolean }) {
   const row = (k: string, v: ReactNode) => (
     <div style={{ display: "grid", gridTemplateColumns: "108px 1fr", fontSize: 12, lineHeight: "18px" }}>
       <span style={{ color: ink2 }}>{k}</span><span style={{ color: ink }}>{v}</span>
     </div>
   );
   return (
-    <div style={{ ...font, position: "absolute", left: x, top: y, width: 298, background: "#fff", border: `1px solid ${line}`, borderRadius: 14, boxShadow: "0 1px 3px rgba(16,24,40,.06)", padding: "8px 8px 10px" }}>
+    <div className={live ? "hr-live" : undefined} style={{ ...font, position: "absolute", left: x, top: y, width: 298, background: "#fff", border: `1px solid ${line}`, borderRadius: 14, boxShadow: "0 1px 3px rgba(16,24,40,.06)", padding: "8px 8px 10px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", padding: "2px 2px 6px" }}>
         <div>
           <div style={{ fontSize: 14, fontWeight: 500, color: ink }}>{name}</div>
@@ -334,7 +334,7 @@ function Scene({ beat }: { beat: number }) {
     const s = MARCUS[k]!;
     overlay = k < 3 ? (
       <>
-        <Pushed x={18} w={300} dy={pushOf(s)}>{!drag && <LeadCard x={19} y={344} name="Marcus Reed" place="Dallas, Texas" s={s} />}</Pushed>
+        <Pushed x={18} w={300} dy={pushOf(s)}>{!drag && <LeadCard x={19} y={344} name="Marcus Reed" place="Dallas, Texas" s={s} live />}</Pushed>
         {drag > 0 && (
           <div className={`hr-drag${drag === 2 ? " go" : ""}`} style={{ transitionDuration: `${DRAG_MS}ms` }}>
             <LeadCard x={19} y={344} name="Marcus Reed" place="Dallas, Texas" s={s} />

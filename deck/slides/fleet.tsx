@@ -5,7 +5,8 @@
  *   0  the truck page: the cursor flips Main → PTI → History (everything stored on one record)
  *   1  PTI: the driver taps the PTI task on the phone and saves the failed step (Figma phone screens in
  *      FigmaPhone); the inspection appears on top of the PTI list, the cursor opens it, the AI finding shows
- *   2  Issues list → the issue page (the user's Figma: IS-000024, the desk calling shops and asking for approval)
+ *   2  Cases board → the case page (the user's Figma, new design 8621:151907; masked copy "Cases (deck)" 8685:26058:
+ *      IS-000024 GL5330 engine derate — the desk calling shops and asking for approval)
  *   3  Maintenance (the new Figma design): PM plan → All items → #4 GL4761 oil change
  *   4  Work orders: from item #4, "Open work order" → WO-000061 → its line items
  *   5  Inventory types
@@ -26,6 +27,7 @@ import { DeckCursor, type CursorState } from "@/deck/ui/cursor";
 import { FigmaPhone } from "@/deck/ui/figma-phone";
 import { Browser, img, Marks, P, S } from "./kit";
 import { Hint } from "@/deck/ui/hint";
+import { TrailerStage } from "./trailers";
 import POS from "@/public/screens/tab-cursor.json";
 
 const W = 1164;
@@ -38,7 +40,7 @@ type Pt = { x: number; y: number };
 
 const SHOT = {
   main: S("tab-truck-main"), pti: S("tab-truck-pti"), history: S("tab-truck-history"),
-  issues: P("issues"), issue: img("/figma/issue-detail.png"),
+  issues: img("/figma/cases-board-v2.png"), issue: img("/figma/case-detail.png"),
   mPm: img("/figma/maint-pm.png"), mList: img("/figma/maint-list.png"), mItem: img("/figma/maint-item.png"), mWo: img("/figma/maint-wo.png"),
   inv: P("inventory"), invAsset: img("/figma/inv-asset.png"), invDriver: img("/figma/inv-driver.png"),
   ptiList: P("pti"), ptiNew: P("pti-new"), ptiDesk: img("/figma/pti-desk-detail.png"),
@@ -72,10 +74,10 @@ const CAM: Partial<Record<Shot, Rect>> = {
   main: { x: 0, y: 0, w: 1400 }, pti: { x: 0, y: 0, w: 1400 }, history: { x: 0, y: 0, w: 1400 },
   inv: { x: 0, y: 0, w: 1000 },
 };
-const ISSUE_ROW: Pt = { x: 730, y: 202 }; // #24 GL5330 engine derate, on the list
+const ISSUE_ROW: Pt = { x: 420, y: 362 }; // GL5330 engine derate, in Sourcing on the cases board
 // the issue page is 1660 px wide, drawn 1164 wide like the captures: its page px are ×1600/1660
-const ISSUE_CAM: Rect = { x: 0, y: 110, w: 1200 }; // where it stands + "Needs you: approve the repair"
-const ISSUE_CAM2: Rect = { x: 0, y: 640, w: 1200 }; // the shops the desk called, what happened
+const ISSUE_CAM: Rect = { x: 0, y: 40, w: 1220 }; // the stage bar + "Needs you: approve the repair"
+const ISSUE_CAM2: Rect = { x: 0, y: 470, w: 1220 }; // the shops the desk called, what happened, the diagnosis
 // beat 3 — the maintenance screens are 1660 px wide too (page px ×1600/1660)
 const M_PM_CAM: Rect = { x: 0, y: 150, w: 1190 }; // the tabs and next week's plan: every visit in a gap between loads
 const M_TAB_ALL: Pt = { x: 112, y: 188 }; // the "All items" tab
@@ -97,11 +99,13 @@ const D_CAM: Rect = { x: 690, y: 100, w: 910 }; // what this driver is responsib
 const STEPS = [
   "One truck — everything stored",
   "Pre-trips from the driver app",
-  "Issues opened and fixed",
+  "Cases — the desk works every one until it's fixed",
   "Maintenance — the PM plan and every item",
   "Work orders — approved, booked, done",
   "Inventory — signed off, valued, ready for the driver",
+  "Trailers — every one located, never lost",
 ];
+const TRAILER_BEAT = 6;
 
 function Scene({ beat }: { beat: number }) {
   const [shot, setShot] = useState<Shot>("main");
@@ -160,11 +164,11 @@ function Scene({ beat }: { beat: number }) {
         after(4300 + TRAVEL + 1000, () => { setSCur("move"); setSAt({ x: 1500, y: 1000 }); setCam(PTI_DESK_CAM); });
       });
     } else if (beat === 2) {
-      stop = loop(11000, () => {
-        setShot("issues"); setCam(null); setHidden(false); setCursor("move"); setAt({ x: 1100, y: 620 });
-        click(500, ISSUE_ROW, () => setShot("issue"));
-        after(500 + TRAVEL + 380 + 1500, () => { setHidden(true); setCam(ISSUE_CAM); });
-        after(6400, () => setCam(ISSUE_CAM2));
+      stop = loop(15000, () => {
+        cut(); setShot("issues"); setCam(null); setHidden(false); setCursor("move"); setAt({ x: 1470, y: 1000 });
+        click(4200, ISSUE_ROW, () => { cut(); setShot("issue"); setCam(null); });
+        after(4200 + TRAVEL + 380 + 1500, () => { setHidden(true); setCam(ISSUE_CAM); });
+        after(10200, () => setCam(ISSUE_CAM2));
       });
     } else if (beat === 3) {
       // every new screen shows in full first (the camera cut to unzoomed on the swap), then eases in
@@ -222,10 +226,11 @@ function Scene({ beat }: { beat: number }) {
         <div className="eyebrow"><i className="dash" style={{ background: "var(--fleet)" }} />Fleet</div>
         <h2 className="display">Your whole fleet, handled</h2>
         <div className="steps">
-          {STEPS.map((s, i) => <div key={s} className={i === beat ? "on" : ""}>{s}</div>)}
+          {STEPS.map((s, i) => <div key={s} className={i === beat ? "on" : ""}>{s}{i === TRAILER_BEAT && <span className="beta-chip">Beta</span>}</div>)}
         </div>
       </div>
-      <div className="score-window">
+      {beat === TRAILER_BEAT && <TrailerStage />}
+      {beat !== TRAILER_BEAT && <div className="score-window">
         <Browser width={W} height={H}>
           <div className="bk-view">
             <div className="bk-cam" style={{ transform: camStyle, ...(snap ? { transition: "none" } : {}) }}>
@@ -238,7 +243,7 @@ function Scene({ beat }: { beat: number }) {
             </div>
           </div>
         </Browser>
-      </div>
+      </div>}
       {/* beat 1: the driver's phone on the window's right edge, and a cursor that moves between the two */}
       {beat === 1 && (
         <>
@@ -261,10 +266,11 @@ export const FLEET: SlideDef[] = [{
   notes: [
     "Every truck is one record: its papers, pre-trips, inspections, fuel and tolls, inventory, claims and everyone who has driven it — all stored in one place.",
     "The driver does the pre-trip on the phone, and anything that fails reaches your fleet team the same minute — with AI already checking the photos.",
-    "A fault comes in and it becomes a case: the truck is held, the desk calls the shops around it, brings back quotes and asks you to approve one — then books the bay and sends the driver directions.",
+    "Every problem with a truck or trailer becomes a case, and the desk works it from the moment it comes in until it's fixed and checked — triage, sourcing, booked, in the shop, verify. You only see what waits on you. Here a fault code derates an engine: the truck is held, the desk calls the shops around it, brings back quotes and asks you to approve one — then books the bay and sends the driver directions.",
     "The desk plans every service on every truck into the gaps between loads, and every rule is tracked by date and miles, so nothing comes due unseen.",
     "What's due becomes one work order — the slot, the shop, parts, labor and cost — ready for you to approve, then booked and closed out on its own.",
     "And inventory — this is onboarding. Every device and part on a truck — ELD, tablet, tires — is handed over with an e-signed receipt: the giver signs it's in good condition, the driver signs to receive it and returns it the same way. So the truck is ready before the driver shows up, nothing walks off, and you know the value of your inventory at all times — down to what each driver is responsible for.",
+    "New, in beta: trailers. Every trailer has a whereabouts — hooked to a driver, dropped at a yard or a customer, or unknown — and since when. Every hour the monitor looks for trailers sitting too long, trailers nobody can find and customer trailers due back, and opens a task for Dispatch. Here 5310 has sat three days at the yard. The driver picks it up in the app and photographs it all the way around; the photos go into the trailer's history as proof of condition, and the pickup closes the task by itself. No lost trailers, no late fees on customer trailers.",
   ],
   render: ({ beat }) => <Scene beat={beat} />,
 }];

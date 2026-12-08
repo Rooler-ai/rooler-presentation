@@ -134,3 +134,19 @@ body.print .cmp-tick{opacity:1}
 .sv-grand{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:6px;padding-top:18px;border-top:2px solid #1E8E4E}
 .sv-grand em{font-style:normal;font-size:18px;color:#5E6270;white-space:nowrap;letter-spacing:0}
 .sv-grand b{font-size:52px;font-weight:700;color:#1E8E4E;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+/* trailers (beta): the driver's phone in the middle while the window steps back */
+.tr-phone{position:absolute;left:1050px;top:118px;z-index:25;opacity:0;transform:translateY(30px) scale(.96);filter:blur(6px);transition:opacity .9s ease,transform 1.2s cubic-bezier(.22,1,.36,1),filter .9s ease;pointer-events:none}
+.tr-phone.on{opacity:1;transform:none;filter:none;transition-delay:.35s}
+.tr-scr{animation:tr-scr .45s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes tr-scr{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.tr-snap{animation:tr-snap .5s ease backwards}
+@keyframes tr-snap{0%{opacity:0;filter:brightness(2.4)}35%{opacity:1;filter:brightness(1.8)}100%{filter:none}}
+.tr-tick{position:absolute;right:5px;top:5px;width:20px;height:20px;border-radius:99px;background:#16A34A;color:#fff;font-size:12px;font-style:normal;display:grid;place-items:center;font-weight:700;animation:tr-pop .35s cubic-bezier(.22,1,.36,1) .25s backwards}
+.tr-cam{width:30px;height:30px;border-radius:99px;border:2px solid #4A90E2;animation:tr-pulse 1s ease-in-out infinite}
+@keyframes tr-pulse{50%{transform:scale(.8);opacity:.5}}
+.tr-ok{width:96px;height:96px;border-radius:99px;background:#16A34A;color:#fff;font-size:48px;font-weight:700;display:grid;place-items:center;animation:tr-pop .5s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes tr-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.tr-live{position:absolute;border:2px solid #1F7BD1;border-radius:10px;pointer-events:none;animation:tr-in .5s ease backwards}
+@keyframes tr-in{from{opacity:0}to{opacity:1}}
+.beta-chip{display:inline-block;margin-left:10px;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;letter-spacing:.02em;color:#1F7BD1;background:#E8F1FB;vertical-align:2px}
