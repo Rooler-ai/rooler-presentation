@@ -39,3 +39,12 @@ node scripts/fixups.mjs                          # reorder recorded data for the
 
 Record pages one at a time (parallel runs on one profile log the session out).
 `.recorder/` holds the session and unmasked data and is gitignored.
+
+## Deploy
+
+The deck is served by Cloudflare Workers at https://present.rooler.ai; a push to `main` builds and publishes it.
+
+- Build command: `pnpm run build:cloudflare` (`scripts/build-cloudflare.mjs`): plain files in `out/`, only `/deck`.
+  The app's own pages (`app/[org]`, `app/hiring`) need a server and are left out; the slides do not use them.
+- Deploy command: `npx wrangler deploy` (`wrangler.jsonc`). `worker/index.ts` serves the videos in parts, which Safari needs.
+- `pnpm build` + `pnpm start` still give the whole project with a server.

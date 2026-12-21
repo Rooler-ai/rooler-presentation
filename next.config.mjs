@@ -1,3 +1,6 @@
+const onCloudflare = process.env.DEPLOY_TARGET === "cloudflare";
+const output = onCloudflare ? "export" : undefined;
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -23,7 +26,12 @@ const nextConfig = {
       "@tanstack/react-table", "@novu/react", "@dnd-kit/core", "@dnd-kit/sortable", "date-fns", "motion",
     ],
   },
+  // `pnpm build:cloudflare` writes the deck as plain files; the usual build keeps its server.
+  // A variable on purpose: Railway looks for the literal setting in this file and, when it
+  // finds one, expects the out/ folder in every build.
+  output,
   images: {
+    unoptimized: onCloudflare,
     remotePatterns: [
       { protocol: "https", hostname: "raw.githubusercontent.com" },
       { protocol: "https", hostname: "rooler-assets.s3.us-east-1.amazonaws.com" },
